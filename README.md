@@ -6,11 +6,40 @@ Move a running Haru-4B voice call between two NVIDIA L4s. The caller keeps one W
 
 [![Haru answers on GPU A while GPU B copies the conversation. The caller and Haru both have subtitles.](docs/screenshots/demo.png)](docs/screenshots/README.md)
 
-[See the call move to B](docs/screenshots/demo-on-b.png) · [See it move back to A](docs/screenshots/demo-back-on-a.png) · [Browse the slides](docs/screenshots/README.md#pitch) · [Follow the Lean proof](docs/screenshots/README.md#protocol-verification)
+[See the call move to B](docs/screenshots/demo-on-b.png) · [See it move back to A](docs/screenshots/demo-back-on-a.png) · [Pitch slides](#pitch-slides) · [Follow the Lean proof](docs/screenshots/README.md#protocol-verification)
 
 The C++20 runtime treats a GPU job as a sequence of stateful steps. It loads immutable weights once per worker and moves only the live session. Haru is the first inference adapter. A deterministic CPU delay line exercises the same code without a GPU. Workloads need an adapter and a safe boundary between steps.
 
 In the [measured Chrome demo](evidence/browser-3d.json), the call moved A → B → A → B. All 450 frames and tokens matched an uninterrupted run. The browser consumed 1,440,000 reply samples with zero buffer underruns. Other network conditions can introduce gaps.
+
+## Pitch slides
+
+Select any slide to open the full-resolution image.
+
+| 01 · An operating system for GPU jobs | 02 · What happens when a GPU is reclaimed? |
+| :---: | :---: |
+| [![Two GPUs around a globe illustrate the infrastructure that runs a job.](docs/screenshots/slide-01.png)](docs/screenshots/slide-01.png) | [![A batch job can retry. A live call needs a handoff.](docs/screenshots/slide-02.png)](docs/screenshots/slide-02.png) |
+| **06 · Technical stack** | **07 · What moves between GPUs** |
+| [![The voice app, C++ runtime and Haru adapter above two L4 workers.](docs/screenshots/slide-06.png)](docs/screenshots/slide-06.png) | [![The 117.6 MB checkpoint contains the KV cache, recurrent state, speech codec and generation state.](docs/screenshots/slide-07.png)](docs/screenshots/slide-07.png) |
+| **11 · What Lean proves** | **12 · Same answer, wrong state** |
+| [![After a handoff the published frames and active state match an uninterrupted run.](docs/screenshots/slide-11.png)](docs/screenshots/slide-11.png) | [![A worker one frame behind can pass the trial and give the wrong answer next.](docs/screenshots/slide-12.png)](docs/screenshots/slide-12.png) |
+| **13 · The GPU services market** | **15 · NVIDIA Snapshot, Dynamo and GPU Defrag** |
+| [![The worldwide GPU as a service market estimate and forecast.](docs/screenshots/slide-13.png)](docs/screenshots/slide-13.png) | [![How restoring workers and resuming token generation compare with moving a live voice session.](docs/screenshots/slide-15.png)](docs/screenshots/slide-15.png) |
+
+<details>
+<summary><strong>Protocol verification · Slides 16–23</strong></summary>
+
+| 16 · What counts as the same call? | 17 · Determinism and lossless restore |
+| :---: | :---: |
+| [![The theorem preserves outputs, frame order and model state.](docs/screenshots/slide-16.png)](docs/screenshots/slide-16.png) | [![The adapter copies the random generator along with the model state.](docs/screenshots/slide-17.png)](docs/screenshots/slide-17.png) |
+| **18 · The invariant at each cursor** | **19 · Proof by induction** |
+| [![Each worker must have the reference state for its own next input.](docs/screenshots/slide-18.png)](docs/screenshots/slide-18.png) | [![Lean checks all six ways to reach a protocol state.](docs/screenshots/slide-19.png)](docs/screenshots/slide-19.png) |
+| **20 · The two lines behind the handoff** | **21 · A million matching replies** |
+| [![Equal cursors let Lean substitute the source position for the destination position.](docs/screenshots/slide-20.png)](docs/screenshots/slide-20.png) | [![A stale worker can match every replay and still diverge after the trial.](docs/screenshots/slide-21.png)](docs/screenshots/slide-21.png) |
+| **22 · The C++ handoff decision** | **23 · Safety and timing** |
+| [![The router checks the replay, trial bytes, deadline and permission to switch.](docs/screenshots/slide-22.png)](docs/screenshots/slide-22.png) | [![A ten-minute call had identical outputs but one predicted 55 ms playback gap.](docs/screenshots/slide-23.png)](docs/screenshots/slide-23.png) |
+
+</details>
 
 ## Present the demo
 

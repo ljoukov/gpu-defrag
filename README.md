@@ -17,7 +17,9 @@ npm ci --prefix web --ignore-scripts --no-audit --no-fund
 node scripts/pitch.mjs
 ```
 
-Use the arrow keys to navigate, **F** for full screen and **O** for the overview. On [slide 4](http://127.0.0.1:7451/slides/#4), press **P** to play or pause the recorded handoff. Drag the timeline to see frame 133 on A and 134 on B. [Slide 9](http://127.0.0.1:7451/slides/#9) opens the separate console. Start that server in another terminal using one of the modes below.
+Use the arrow keys to navigate, **F** for full screen and **O** for the overview. On [slide 4](http://127.0.0.1:7451/slides/#4), press **P** to play or pause the recorded handoff. Drag the timeline to see frame 133 on A and 134 on B. [Slide 10](http://127.0.0.1:7451/slides/#10) opens the separate console. Start that server in another terminal using one of the modes below.
+
+The [technical stack](http://127.0.0.1:7451/slides/#6) separates the C++ runtime and model adapter from the inference engine. The [state size slide](http://127.0.0.1:7451/slides/#7) compares the [contents of all three checkpoints](docs/live-migration.md#checkpoint-sizes-in-the-browser-test). [Lean verification](http://127.0.0.1:7451/slides/#11) shows what the protocol preserves. On the [counterexample](http://127.0.0.1:7451/slides/#12), replay the missing frame to see why matching answers alone are insufficient.
 
 ## Try it
 

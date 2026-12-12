@@ -173,7 +173,7 @@ dialog small{font:14px var(--mono)}
 /* Violet, raspberry, marigold and mint. Keep the scene bright on a projector. */
 body{--ink:#200e43;--text:#382653;--blue:#5624ee;--coral:#f32a5a;--muted:#665479;--rule:#d8cfe5}
 body:has(.cover:not([hidden])){background-image:radial-gradient(ellipse at 80% 75%,#ffddcd 0,transparent 41%),radial-gradient(ellipse at 66% 21%,#eee3ff,transparent 54%),linear-gradient(120deg,#fffcf8,transparent 50%)}
-h1 em,.market h2 em,.economics h2 em,.lean h2 em,.context h2 em{color:#6021ed;background:linear-gradient(102deg,#5923eb 8%,#9521dc 51%,#f02062 96%);background-clip:text;-webkit-background-clip:text;-webkit-text-fill-color:transparent}
+h1 em,.stack-slide h2 em,.theorem h2 em,.checkpoint h2 em,.market h2 em,.economics h2 em,.lean h2 em,.context h2 em{color:#6021ed;background:linear-gradient(102deg,#5923eb 8%,#9521dc 51%,#f02062 96%);background-clip:text;-webkit-background-clip:text;-webkit-text-fill-color:transparent}
 .cover{grid-template-columns:43fr 57fr}
 .cover h1{font-size:calc(var(--u)*6.23);line-height:1;letter-spacing:-.05em}
 .cover .hero{width:110%;margin-left:-4%;max-height:72dvh}
@@ -303,13 +303,6 @@ h1 em,.market h2 em,.economics h2 em,.lean h2 em,.context h2 em{color:#6021ed;ba
 .narration{margin-top:1em;min-height:6.9em}
 .narration h3{font-size:1.27em;letter-spacing:-.04em}
 .narration p{font-size:.92em;margin-top:.56em}
-.checkpoint .stat{color:#d31e57;font-size:calc(var(--u)*6.42);margin:.34em 0}
-.equation{font-family:'Times New Roman',serif;font-size:1.9em;letter-spacing:-.035em;line-height:1.3;margin-bottom:.48em}
-.equation i{color:#e21858}
-.equation sub{font-size:.58em}
-.part{display:grid;grid-template-columns:34% 1fr;gap:3%;border-top:1.5px solid #d8adc3;padding:.92em 0;font-size:.87em;letter-spacing:-.024em;line-height:1.29}
-.part b{color:#ad204d}
-.state-parts .cite{margin-top:.4em;font-size:.76em}
 .technical>p,.latency>p{font-size:.94em;max-width:49em}
 .latency table{font-size:.95em;width:100%;margin:1.6em 0 1.2em;border-collapse:collapse;letter-spacing:-.024em;text-align:right;font-variant-numeric:tabular-nums}
 .latency thead th{font-weight:530;font-size:.88em;color:#3a5c59}
@@ -320,22 +313,15 @@ h1 em,.market h2 em,.economics h2 em,.lean h2 em,.context h2 em{color:#6021ed;ba
 .rule .btn{width:max-content;border:none;grid-column:1/-1;padding:.83em 1.28em;font-size:.83em}
 .rule p{margin:0;min-height:4em}
 .rule .red.fixed{background:#00775e}
-.reasoning>div{border-top:1px solid #b7abd5;display:flex;gap:1em;padding:1em 0}
-.reasoning b{color:var(--blue);font:400 .93em var(--mono);padding-top:.08em}
-.reasoning p{margin:0;font-size:.9em}
-.reasoning strong{display:block;font-size:1.12em;color:var(--ink);letter-spacing:-.032em;margin-bottom:.23em}
 #overview ol button{font-size:17px;padding-block:.65em}
 @media(max-aspect-ratio:11/10),(max-width:700px) and (orientation:portrait){
  .eviction h2,.application h2,.topology h2,.checkpoint h2,.theorem h2,.lean h2,.playable h2,.technical h2,.latency h2{font-size:calc(var(--u)*8.5)}
  .technical h2{white-space:normal}
- .checkpoint .stat{font-size:calc(var(--u)*11)}
  .scene-layout{display:flex;flex-direction:column;align-items:stretch;gap:2em}
  .latency table{font-size:clamp(13px,2.4vw,22px)}
  .latency tr>*:nth-child(4){display:none}
  .latency .cite{font-size:.77em}
  .theatre{font-size:.92em}
- .state-parts .cite{font-size:.87em}
- .reasoning>div{padding:.7em 0}
  .narration{min-height:5.5em}
 }
 @media(max-width:760px) and (orientation:portrait){
@@ -347,7 +333,6 @@ h1 em,.market h2 em,.economics h2 em,.lean h2 em,.context h2 em{color:#6021ed;ba
  .latency td,.latency th{padding:.86em .18em}
  .theatre .socket,.branch{height:2.5em}
  .workers>div{padding:.74em .1em}
- .part{font-size:.9em}
  .rule .btn{padding:.78em 1em}
  .layers-note{font-size:.92em}
  .markers button{font-size:13px}
@@ -358,4 +343,79 @@ h1 em,.market h2 em,.economics h2 em,.lean h2 em,.context h2 em{color:#6021ed;ba
  .theatre .control-plane{padding-inline:.75em}
  #frameStrip{gap:2px}
  #frameStrip span{font-size:.69em}
+}
+
+/* The software stack, measured checkpoint and proof have different visual structures. */
+.stack-slide,.checkpoint{grid-template-columns:41fr 54fr;gap:5vw}
+.stack-slide h2,.checkpoint h2,.theorem h2{font-size:calc(var(--u)*4.56)}
+.stack-slide .kicker,.checkpoint .kicker,.theorem .kicker{margin-bottom:1.15em}
+.stack-slide [data-world]{width:100%;aspect-ratio:1.44;margin-top:1em}
+.stack-fallback{display:grid;gap:.7em;margin:0 8%;padding-top:1em}
+.stack-fallback b{background:var(--blue);padding:.7em;border-radius:.65em;color:white;text-align:center}
+.stack-fallback b:first-child{background:white;color:var(--ink)}
+.stack-fallback b:last-child{background:#d81d57}
+.stack-list>div{display:grid;grid-template-columns:2.3em 1fr;align-items:baseline;font-size:.84em;gap:.5em;border-top:1.5px solid #9fcdda;padding:.81em 0}
+.stack-list b{font:.87em var(--mono);color:#5833be}
+.stack-list p{margin:0;line-height:1.3}
+.stack-list strong{display:block;letter-spacing:-.03em;color:var(--ink);font-size:1.19em;margin-bottom:.21em}
+.stack-list>div:nth-child(2) strong,.stack-list>div:nth-child(3) strong{color:#5722e0}
+.stack-list>div:last-child{padding-bottom:0}
+.checkpoint{--kv:#5423f5;--rec:#ed215e;--codec:#009785;--gen:#eb8600}
+.snapshot-summary{text-align:center}
+.state-ring{--a:54.154%;--b:98.948%;--c:99.994%;width:calc(var(--u)*20.3);aspect-ratio:1;margin:1em auto;position:relative;display:grid;place-items:center;border-radius:50%;background:conic-gradient(var(--kv) 0 var(--a),var(--rec) var(--a) var(--b),var(--codec) var(--b) var(--c),var(--gen) var(--c) 100%)}
+.state-ring>div{width:79%;height:79%;border-radius:50%;background:#fff0f5;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:.33em}
+.state-ring b{font-size:1.68em;letter-spacing:-.04em;white-space:nowrap}
+.state-ring span,.snapshots button{font:.72em var(--mono);letter-spacing:-.025em}
+.snapshots{display:flex;gap:.44em;justify-content:center}
+.snapshots button{border:1px solid #ac96ba;border-radius:2em;padding:.59em .9em;white-space:nowrap}
+.snapshots button:hover{border-color:var(--blue);color:var(--blue)}
+.snapshots [aria-pressed=true],.snapshots [aria-pressed=true]:hover{background:var(--ink);border-color:var(--ink);color:white}
+.part{--swatch:var(--kv);display:grid;grid-template-columns:1fr max-content;column-gap:1em;border-top:1px solid #d6afc9;padding:.77em 0 .79em;font-size:.92em}
+.part:nth-child(2){--swatch:var(--rec)}
+.part:nth-child(3){--swatch:var(--codec)}
+.part:nth-child(4){--swatch:var(--gen)}
+.part b{letter-spacing:-.026em}
+.part b:before{content:"";display:inline-block;width:.56em;height:.56em;background:var(--swatch);margin-right:.5em;border-radius:50%;vertical-align:.09em}
+.part strong{font:400 .9em var(--mono);letter-spacing:-.025em;align-self:center}
+.part p{grid-column:1/-1;margin:.33em 0 0 1.27em;font-size:.84em;line-height:1.29}
+.weight-note,.proof-scope{line-height:1.4;color:var(--text);border-top:1.5px solid #cc9abe;padding-top:1em;font-size:.8em;letter-spacing:-.018em}
+.weight-note b,.proof-scope b{color:var(--blue)}
+.weight-note .ref{margin-left:.35em}
+.theorem .proof-layout{display:grid;grid-template-columns:43fr 50fr;gap:6.5%;margin:1.4em 0 1.25em}
+.proof-statement h3{font-size:1.15em;letter-spacing:-.028em}
+.proof-statement p,.proof-example p{font-size:.88em;margin:.52em 0;line-height:1.37}
+.proof-statement .premise{font-size:.8em;margin:.95em 0 .55em}
+.proof-statement b,.proof-example b{color:#5020d1}
+.proof-label{font-size:.86em;font-weight:610;letter-spacing:-.018em;display:flex;justify-content:space-between;align-items:baseline}
+.proof-label span{font:.8em var(--mono);color:var(--muted)}
+.proof-track{display:grid;grid-template-columns:repeat(4,1fr) 1.8fr;gap:.24em;margin:.39em 0 1.15em}
+.proof-track b,.proof-track strong{display:grid;place-items:center;padding:.67em 0;border-radius:.4em;font:400 .8em var(--mono)}
+.proof-track b{background:#5728ed;color:white}
+.proof-track.moved b:nth-child(n+3){background:#da1956}
+.proof-track strong{background:#c6f9eb;color:#005747;border:1px solid #65b9a6;letter-spacing:-.04em}
+.proof-example p{margin:0;font-size:.82em}
+.proof-scope{border-color:#c0afd9;font-size:.78em}
+@media(max-aspect-ratio:11/10),(max-width:700px) and (orientation:portrait){
+ .stack-slide h2,.checkpoint h2,.theorem h2{font-size:calc(var(--u)*8.25)}
+ .stack-slide,.checkpoint{gap:1.25em}
+ .stack-slide>div:first-child{text-align:center}
+ .stack-slide [data-world]{max-width:min(63vw,38dvh);margin:.6em auto 0}
+ .stack-list>div{font-size:.91em;padding:.67em 0;grid-template-columns:1.7em 1fr}
+ .state-ring{width:calc(var(--u)*44);margin:.83em auto}
+ .state-ring b{font-size:calc(var(--u)*5.9)}
+ .state-ring span,.snapshots button{font-size:.77em}
+ .part{font-size:1em;column-gap:.4em;padding:.68em 0}
+ .part p{font-size:.86em}
+ .weight-note,.proof-scope{font-size:.84em;padding-top:.8em}
+ .theorem .proof-layout{grid-template-columns:1fr;gap:1.32em;margin:1.2em 0 1em}
+ .proof-track b,.proof-track strong{font-size:.78em}
+ .proof-track{margin-bottom:.84em}
+ .proof-statement p,.proof-example p{font-size:.94em}
+ .proof-statement .premise{font-size:.9em}
+ .proof-scope{font-size:.84em}
+}
+@media(max-width:370px){
+ .part{font-size:.89em}
+ .snapshots button{padding:.57em .58em}
+ .state-ring span{font-size:.65em}
 }

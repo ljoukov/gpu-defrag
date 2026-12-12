@@ -177,3 +177,39 @@
     $('correct').firstChild.nodeValue=corrected?'Show unsafe case ':'Replay the missing frame ';
   };
 })();
+
+// Sizes follow the pinned Haru-4B Q8_0 tensor layout in src/haru.cpp.
+// Each frame adds a KV row. Only the serialized header varies otherwise.
+(() => {
+  const $=id=>document.getElementById(id);
+  const buttons=[...document.querySelectorAll('.snapshots button')];
+  const modelBytes=6623102720, prefill=897, bytesPerRow=65536;
+  const recurrent=50331648+2359296, codec=1230104;
+  let moves=[{snapshot:75,bytes:117628801},{snapshot:205,bytes:126148735},{snapshot:320,bytes:133685607}];
+  let index=0;
+  function choose(i){
+    index=i;
+    const {snapshot,bytes}=moves[i];
+    const rows=prefill+snapshot, kv=rows*bytesPerRow;
+    const header=bytes-kv-recurrent-codec;
+    $('checkpointSize').textContent=(bytes/1e6).toFixed(1)+' MB';
+    $('checkpointAt').textContent='After frame '+(snapshot-1);
+    $('modelShare').textContent=(100*bytes/modelBytes).toFixed(2)+'%';
+    $('kvSize').textContent=(kv/1e6).toFixed(2)+' MB';
+    $('kvRows').textContent=rows.toLocaleString('en-US');
+    $('generationSize').textContent=(header/1e3).toFixed(3)+' kB';
+    const ring=$('stateRing');
+    for(const [key,total] of [['a',kv],['b',kv+recurrent],['c',bytes-header]]){
+      ring.style.setProperty('--'+key,100*total/bytes+'%');
+    }
+    buttons.forEach((button,n)=>button.setAttribute('aria-pressed',n===i));
+  }
+  buttons.forEach((button,i)=>button.onclick=()=>choose(i));
+  choose(0);
+  fetch('/evidence/browser-3d.json').then(r=>r.json()).then(trace=>{
+    // A different trace may have another prompt length or tensor layout.
+    if(trace.id!=='ee0616f2ff18a8a9263d4cda3ff6b9e1')return;
+    moves=trace.moves;
+    choose(index);
+  }).catch(()=>{ /* Use the embedded measurements. */ });
+})();

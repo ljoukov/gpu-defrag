@@ -24,6 +24,23 @@ Both workers load the same immutable weights, about 6.6 GB in this experiment. T
 
 Copying just the generated words would lose the state of the waveform being spoken. Copying only the attention cache would also miss the model's recurrent memory. Even the layout matters. Haru stores attention values transposed, so the adapter copies the used rectangle of each tensor with its actual strides.
 
+### Checkpoint sizes in the browser test
+
+The [interactive slide](http://127.0.0.1:7451/slides/#7) uses the [one-minute Chrome run](../evidence/browser-3d.json) with a reference voice and the `state2` format. The reference voice adds context during initialization. This explains why its first checkpoint is larger than the default-voice example above.
+
+The trace records each total in bytes and the next frame number. The breakdown below comes from the [adapter’s serialization layout](../src/haru.cpp), using the tensor shapes of the pinned model. The final row sums all serialized components.
+
+| Bytes in the checkpoint | A → B after frame 74 | B → A after frame 204 | A → B after frame 319 |
+| --- | ---: | ---: | ---: |
+| Populated attention KV cache | 63,700,992 | 72,220,672 | 79,757,312 |
+| Recurrent matrices | 50,331,648 | 50,331,648 | 50,331,648 |
+| Recurrent convolution history | 2,359,296 | 2,359,296 | 2,359,296 |
+| Speech encoder and decoder tensors | 1,230,104 | 1,230,104 | 1,230,104 |
+| Generation state and format metadata | 6,761 | 7,015 | 7,247 |
+| **Measured total** | **117,628,801** | **126,148,735** | **133,685,607** |
+
+The model has 8 full-attention layers. Each populated row contains keys and values for each layer, for a total of 65,536 bytes per row. The prompt and reference start with 897 rows. The first 75 audio frames bring this to 972 rows, so the KV cache alone occupies `972 × 65,536 = 63,700,992` bytes. The 24 recurrent layers and 68 speech codec tensors keep fixed shapes. The small remaining header includes the random generator, recent tokens, partially decoded text, last latent, positions and schema metadata. The 6,623,102,720-byte model file stays on each worker.
+
 ## What we built and what we reused
 
 We use the existing Haru model and pinned builds of [speech.cpp](https://github.com/nyosegawa/speech.cpp/tree/1b4b06cab367d55bbc5e97863ccee09bfac41ef1) and [ggml](https://github.com/nyosegawa/ggml/tree/2e0321200c448d94b3528ff69e432125967a8430) for inference. We [patched speech.cpp](../patches/haru-state.patch) to expose private state through C++ friend declarations and tensor accessors. The patch leaves the inference algorithm in place.

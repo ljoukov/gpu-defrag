@@ -77,12 +77,12 @@
     </div>
   </div>
 </section>
-<section hidden data-title="Inside the runtime" class="split topology" data-bg="#edf4ff">
+<section hidden data-title="System architecture" class="split topology" data-bg="#edf4ff">
   <div>
-    <div class="kicker">What we built · C++20</div>
+    <div class="kicker">System architecture</div>
     <h2>The router owns <em>the call.</em></h2>
     <p>Our scheduler reserves the next GPU. The router keeps the caller connected, records new inputs and publishes just one answer per frame.</p>
-    <div class="cite">We extended <b>speech.cpp</b> to read and restore Haru’s internal tensors. <b>ggml</b> runs the CUDA kernels.</div>
+    <div class="cite">If B falls behind or gives a different answer, the router keeps sending A’s audio.</div>
   </div>
   <figure class="system-map" aria-label="The browser has one WebSocket to the CPU router through a local authentication bridge. The router sends input to GPU A, relays its snapshot to GPU B and checks B before switching.">
     <div class="browser-node">
@@ -96,19 +96,44 @@
     <figcaption>Two on-demand NVIDIA L4 workers on Google Cloud Run</figcaption>
   </figure>
 </section>
-<section hidden data-title="Inside the checkpoint" class="split checkpoint" data-bg="#ffe9f2">
-  <div><div class="kicker">The first handoff · Haru-4B</div>
-    <h2>Move only what <em>changes.</em></h2>
-    <div class="stat">117.6<span> MB</span></div>
-    <p>The first checkpoint was 1.8% of the 6.62 GB model file. Both GPUs already had the weights.</p>
-    <div class="cite"><span data-ref="trace">Measured checkpoint sizes</span></div>
+<section hidden data-title="Technical stack" class="split stack-slide" data-bg="#e4f9ff">
+  <div>
+    <div class="kicker">Implementation · Haru-4B</div>
+    <h2>Technical <em>stack.</em></h2>
+    <div data-world="stack" role="img" aria-label="The voice client sends audio to our C++ runtime above two NVIDIA L4 workers.">
+      <div class="fallback stack-fallback"><b>Web Audio</b><b>GPU Defrag · C++20</b><b>Haru-4B · CUDA</b></div>
+    </div>
+  </div>
+  <div class="stack-list">
+    <div><b>01</b><p><strong>Voice client</strong>Web Audio handles 24 kHz speech. A Node.js bridge streams Opus audio over one WebSocket.</p></div>
+    <div><b>02</b><p><strong>Our C++20 runtime</strong>The scheduler places jobs. The router logs inputs, verifies replay and switches GPUs.</p></div>
+    <div><b>03</b><p><strong>Our Haru-4B adapter</strong>We patched speech.cpp to expose live tensors so we can save and restore them between frames.</p></div>
+    <div><b>04</b><p><strong>GPU inference</strong>Two NVIDIA L4s on Google Cloud Run serve Haru-4B Q8_0 with ggml and CUDA.</p></div>
+  </div>
+</section>
+<section hidden data-title="State size and contents" class="split checkpoint" data-bg="#fff0f5">
+  <div class="snapshot-summary">
+    <div class="kicker">Haru-4B · Browser test</div>
+    <h2>Session <em>state size.</em></h2>
+    <div class="state-ring" id="stateRing">
+      <div aria-live="polite"><b id="checkpointSize">117.6 MB</b><span id="checkpointAt">After frame 74</span></div>
+    </div>
+    <div class="snapshots" role="group" aria-label="Inspect the three measured checkpoints">
+      <button aria-pressed="true">1 · A → B</button>
+      <button aria-pressed="false">2 · B → A</button>
+      <button aria-pressed="false">3 · A → B</button>
+    </div>
   </div>
   <div class="state-parts">
-    <div class="equation" aria-label="A step maps state and microphone audio to the next state and generated speech.">(<i>S</i><sub>t+1</sub>, y<sub>t</sub>) = F<sub>θ</sub>(<i>S</i><sub>t</sub>, x<sub>t</sub>)</div>
-    <div class="part"><b>Conversation</b><span>Used attention keys and values, recurrent state and convolution buffers.</span></div>
-    <div class="part"><b>Speech</b><span>Encoder and decoder buffers, last audio latent and current token.</span></div>
-    <div class="part"><b>Generation</b><span>Random generator state, sampling history, partial text and next frame number.</span></div>
-    <div class="cite">Each step takes 133 ms of microphone audio <b>x</b> and produces speech <b>y</b>. We copy state <b>S</b> and reuse weights <b>θ</b>.</div>
+    <div class="part"><b>Attention KV cache</b><strong id="kvSize">63.70 MB</strong>
+      <p><span id="kvRows">972</span> rows of keys and values across 8 attention layers. Each new audio frame adds 64 KiB.</p></div>
+    <div class="part"><b>Recurrent state</b><strong>52.69 MB</strong>
+      <p>24 layers retain 50.33 MB of memory matrices and 2.36 MB of convolution history.</p></div>
+    <div class="part"><b>Speech codec</b><strong>1.23 MB</strong>
+      <p>68 encoder and decoder tensors keep incoming and outgoing speech continuous.</p></div>
+    <div class="part"><b>Generation state</b><strong id="generationSize">6.761 kB</strong>
+      <p>Last audio latent and token, random generator state, sampling history, partial text and frame position.</p></div>
+    <div class="weight-note">Both GPUs keep the <b>6.62 GB</b> model. The checkpoint is <b id="modelShare">1.78%</b> of its size. <span data-ref="trace">Trace</span></div>
   </div>
 </section>
 <section hidden data-title="Reconciling two GPUs" class="runtime technical" data-bg="#fff4db">
@@ -143,9 +168,29 @@
   <div class="actions"><a class="btn" href="http://127.0.0.1:7450/?sample" target="_blank" rel="noopener">Open live demo <svg><use href="#out"/></svg></a><span data-ref="trace">View trace</span></div></div>
   <div><div data-world="site" aria-label="Both NVIDIA L4s in the same Belgium region"></div><div data-art="proof"></div><div class="cite">Google Cloud · Belgium · 240 ms playback buffer</div></div>
 </section>
-<section hidden data-title="The unsafe shortcut" class="split lean" data-bg="#ffe6e6">
-  <div><div class="kicker">Lean · A counterexample</div><h2>Same answer.<br><em>Wrong state.</em></h2>
-  <p>Suppose a model counts frames but says zero until asked for the count. A replacement can pass every replay and the live test while still being one frame behind.</p>
+<section hidden data-title="Lean verification" class="theorem" data-bg="#eeeaff">
+  <div class="kicker">Formal proof · Defrag.continuity</div>
+  <h2>Lean <em>verification.</em></h2>
+  <div class="proof-layout">
+    <div class="proof-statement">
+      <h3>What we proved</h3>
+      <p>After any number of handoffs, the published outputs and the active worker’s state match an uninterrupted run. Each frame appears exactly once, in order.</p>
+      <p class="premise"><b>Assumptions</b> Each step is deterministic and restoring a checkpoint recovers the complete state.</p>
+      <a class="ref" href="/proof/Migration.lean" target="_blank" rel="noopener">Read the Lean 4 proof ↗</a>
+    </div>
+    <div class="proof-example">
+      <div class="proof-label">Uninterrupted execution <span>GPU A</span></div>
+      <div class="proof-track"><b>132</b><b>133</b><b>134</b><b>135</b><strong>State 136</strong></div>
+      <div class="proof-label">With a handoff <span>GPU A → GPU B</span></div>
+      <div class="proof-track moved"><b>132</b><b>133</b><b>134</b><b>135</b><strong>State 136</strong></div>
+      <p><b>Why it holds</b> Each worker has the right state for its own next frame. The router requires both to reach the same frame before switching.</p>
+    </div>
+  </div>
+  <div class="proof-scope"><b>Lean checks the protocol.</b> We separately tested the C++ handoff rule across 16,796 valid orderings of 10 publications and 10 replays.</div>
+</section>
+<section hidden data-title="Lean counterexample" class="split lean" data-bg="#ffe6e6">
+  <div><div class="kicker">What Lean caught · A counterexample</div><h2>Same answer.<br><em>Wrong state.</em></h2>
+  <p>Imagine a model that counts frames but says zero until asked for the count. Lean shows that B can match every replay and the live trial while one frame behind.</p>
   <div class="cite"><a class="ref" href="/docs/live-migration.md" target="_blank" rel="noopener">Lean counterexample ↗</a> · Valid for any positive replay length</div></div>
   <div class="rule">
     <div class="r-head">Hidden counter</div><div>GPU A</div><div>GPU B</div>
@@ -155,17 +200,6 @@
     <span>Ask for the count</span><b class="blue">7</b><b id="revealed" class="red">6</b>
     <p id="consequence">If we skipped the frame check, the next answer would change from 7 to 6.</p>
     <button class="btn" id="correct">Replay the missing frame <svg><use href="#next"/></svg></button>
-  </div>
-</section>
-<section hidden data-title="What Lean proves" class="split theorem" data-bg="#eeeaff">
-  <div><div class="kicker">Lean 4 · Defrag.continuity</div>
-  <h2>Same outputs.<br><em>Same state.</em></h2>
-  <p>In our protocol model, Lean proves that any sequence of handoffs preserves every output in order and the active worker’s state. The proof assumes deterministic steps and lossless restore.</p>
-  <div class="cite"><a class="ref" href="/proof/Migration.lean" target="_blank" rel="noopener">Read the proof ↗</a></div></div>
-  <div class="reasoning">
-    <div><b>01</b><p><strong>The invariant</strong>Each worker is in the state a single GPU would reach at its own frame number.</p></div>
-    <div><b>02</b><p><strong>The handoff rule</strong>The two frame numbers must agree. Only then does the proof give equal state at the switch.</p></div>
-    <div><b>03</b><p><strong>From proof to code</strong>We tested the C++ check across 16,796 valid orderings of ten publications and ten replays. The GPU test compares real samples and tokens.</p></div>
   </div>
 </section>
 <section hidden data-title="Market size" class="market split" data-bg="#fff1c0">

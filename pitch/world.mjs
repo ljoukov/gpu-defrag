@@ -172,6 +172,59 @@ function gpu(id){
 }
 const cards=[gpu(0),gpu(1)];
 
+// Front faces are drawn locally so the labels stay crisp on the projector.
+// Reuse the same physical GPU models as the cover and the call result.
+function makeStack(){
+  const root=group(space), panels=[], links=[];
+  const specs=[
+    ['Voice app',4.42,2.02,0xffffff,'#36166f'],
+    ['C++ runtime',5.13,.93,0x5725ec,'#ffffff'],
+    ['Haru adapter',5.13,-.16,0xe71c57,'#ffffff'],
+  ];
+  for(const [i,[label,width,at,bg,fg]] of specs.entries()){
+    const panel=group(root);
+    panel.position.y=at;
+    const shell=mat(i?bg:0xeef6ff,.27,.3);
+    mesh(panel,new RoundedBoxGeometry(width,.83,.31,3,.125),shell);
+    const cn=document.createElement('canvas');
+    cn.width=Math.round(256*(width-.16));cn.height=174;
+    const c=cn.getContext('2d');
+    c.fillStyle=new T.Color(bg).getStyle();c.fillRect(0,0,cn.width,cn.height);
+    c.fillStyle=fg;c.strokeStyle=fg;c.lineWidth=11;c.lineCap='round';
+    c.font='bold 104px Helvetica, Arial';c.fillText(label,217,124);
+    if(i===0){
+      [30,63,101,51,26].forEach((v,n)=>{
+        c.beginPath();c.moveTo(52+27*n,87-v/2);c.lineTo(52+27*n,87+v/2);c.stroke();
+      });
+    }else if(i===1){
+      c.strokeRect(59,44,88,88);c.fillRect(85,70,36,36);
+      for(const a of [0,1,2]){
+        for(const b of [0,1]){
+          c.fillRect(77+a*22,22+b*110,10,22);c.fillRect(37+b*110,61+a*22,22,10);
+        }
+      }
+    }else{
+      for(let k=0;k<3;k++){
+        c.beginPath();c.moveTo(46,40+k*34);c.lineTo(106,72+k*34);c.lineTo(166,40+k*34);c.stroke();
+      }
+    }
+    c.fillStyle=i?'#fff':'#5423ed';
+    for(let j=0;j<3;j++){c.globalAlpha=.28+.34*j;c.fillRect(cn.width-115+25*j,58,12,58)}
+    const texture=new T.CanvasTexture(cn);
+    texture.colorSpace=T.SRGBColorSpace;texture.anisotropy=4;
+    mesh(panel,new T.PlaneGeometry(width-.16,.68),new T.MeshBasicMaterial({map:texture}),0,0,.157);
+    panels.push(panel);
+  }
+  for(const sign of [-1,1]){
+    const path=new T.CatmullRomCurve3([V(sign*1.3,1.97,-.15),V(sign*1.3,1.02,-.15),
+      V(sign*1.3,0,-.15),V(sign*1.43,-.69,-.13),V(sign*1.92,-1.04,.04),V(sign*1.92,-1.48,.12)]);
+    mesh(root,new T.TubeGeometry(path,45,.036,8),flat(0x916ceb));
+    const ball=mesh(root,bead,flat(0x00bc9a));ball.scale.setScalar(.083);
+    links.push({path,ball,sign});
+  }
+  return {root,panels,links};
+}
+let stack;
 const signal=group(space);
 const curve=new T.CubicBezierCurve3(V(-1.8,-.48,3.1),V(-.8,1.3,3.24),V(.82,-1.3,3.24),V(1.8,.52,3.1));
 const cable=mesh(signal,new T.TubeGeometry(curve,92,.019,6),flat(0x913bfa));
@@ -190,7 +243,7 @@ function sync(){
   if(!w||!h)return;
   engine.setSize(w,h,false);
   const wide=mode==='pipeline';
-  const half=wide?4.95:mode==='site'?3.8:mode==='market'?3.19:3.82;
+  const half=wide?4.95:mode==='stack'?3.94:mode==='site'?3.8:mode==='market'?3.19:3.82;
   cam.left=-half;cam.right=half;cam.top=half*h/w;cam.bottom=-cam.top;cam.updateProjectionMatrix();
 }
 function activate(){
@@ -206,13 +259,20 @@ function activate(){
   base.visible=['cover','market','site'].includes(mode);
   network.visible=mode==='market'||mode==='cover';
   belgium.visible=mode==='site';
-  const wide=mode==='pipeline';
+  const wide=mode==='pipeline',layered=mode==='stack';
+  if(layered&&!stack)stack=makeStack();
+  if(stack)stack.root.visible=layered;
   signal.visible=wide;
   orb.scale.setScalar(mode==='market'?2.1:mode==='site'?2.48:2.06);
   orb.position.set(0,mode==='site'?-1.36:0,0);
   for(const [i,{frame}] of cards.entries()){
     const k=i?1:-1;
-    frame.visible=mode==='cover'||wide||mode==='site';
+    frame.visible=mode==='cover'||wide||mode==='site'||layered;
+    if(layered){
+      frame.scale.setScalar(1.06);
+      frame.position.set(k*1.92,-1.72,.21);
+      continue;
+    }
     frame.scale.setScalar(wide?1.14:mode==='site'?.78:.96);
     frame.position.set(k*(wide?3.18:mode==='site'?2.29:2.11),wide?k*.57:mode==='site'?.32:k*.96,3.25);
   }
@@ -237,10 +297,22 @@ function draw(now,immediate=false){
   heading=(site?-.08:market?-.2-t*.105:-.1+Math.sin(.32*t)*.35)+offset+x*.38;
   tilt=site?.48:.38+y*.2;
   axis.rotation.set(tilt,heading,0,'XYZ');
+  if(mode==='stack'){
+    const angle=.14*Math.sin(t*.63)+.42*x+Math.sin(offset)*.33;
+    stack.root.rotation.y=angle;
+    stack.panels.forEach((p,i)=>{
+      p.rotation.x=-.25+.08*Math.cos(t*.84+i)+y*.22;
+      p.position.z=.18*Math.sin(t*.92+i);
+    });
+    for(const {path,ball,sign} of stack.links){
+      const pos=t*.45%1;
+      path.getPointAt(sign<0?pos:1-pos,ball.position);
+    }
+  }
   for(const [i,{path,ball}] of routes.entries())path.getPointAt((i*.132+t*(.17+i*.004))%1,ball.position);
   for(const [i,{g,shadow}] of cards.entries()){
     const dir=i?1:-1;
-    g.rotation.set(-.43+y*.27+.12*Math.cos(t*.84+i),dir*.39+x*.5+.12*Math.sin(.53*t+i),dir*(wide?.1:.21)+.038*Math.sin(t*.64),'ZYX');
+    g.rotation.set(-.43+y*.27+.12*Math.cos(t*.84+i),dir*.39+x*.5+.12*Math.sin(.53*t+i),dir*(wide||mode==='stack'?.1:.21)+.038*Math.sin(t*.64),'ZYX');
     g.position.y=.084*Math.sin(t*1.17+i*2);
     shadow.position.y=g.position.y-.19;
     shadow.material.rotation=g.rotation.z;

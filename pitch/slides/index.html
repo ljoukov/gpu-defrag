@@ -48,7 +48,7 @@
     <div class="os-layer"><b>GPU Defrag</b><span>Schedule · Move · Verify</span></div>
     <div class="api"><span>start</span><span>step</span><span>save</span><span>restore</span></div>
     <div data-world="pipeline"><div class="fallback">GPU A &nbsp; ⟶ &nbsp; GPU B</div></div>
-    <div class="layers-note">A model adapter exposes four operations. The runtime uses them to pause at a frame boundary and resume on another GPU.</div>
+    <div class="layers-note">Each model adapter exposes four operations. The runtime uses them to copy a live session while the first GPU keeps serving it.</div>
   </div>
 </section>
 <section hidden data-title="Play the handoff" class="playable" data-bg="#fff6e7" id="movie">
@@ -192,14 +192,14 @@
   </div>
 </section>
 <section hidden data-title="NVIDIA and our approach" class="context" data-bg="#f3ebff">
-  <div class="kicker">The field · 2026</div>
-  <h2>From restarting workers to <em>moving live sessions.</em></h2>
+  <div class="kicker">NVIDIA · September–November 2026</div>
+  <h2>From workers to <em>live sessions.</em></h2>
   <div class="dates">
-    <article><time>18 Sep</time><h3>Dynamo 1.5</h3><p>NVIDIA made Snapshot a standalone Kubernetes operator. It can prepare and restore inference workers.</p><span data-ref="september">Release notes</span></article>
-    <article><time>10 Nov</time><h3>NVIDIA Snapshot</h3><p>NVIDIA showed how restoring initialized CPU and GPU memory brings compatible replicas online in seconds.</p><span data-ref="snapshot">Snapshot research</span></article>
-    <article><time>19 Nov</time><h3>NVIDIA Dynamo</h3><p>Dynamo can continue eligible generations on another worker using the prompt and tokens produced so far.</p><span data-ref="november">NVIDIA blog</span> <span data-ref="migration">Design</span></article>
+    <article><time>18 Sep</time><h3>Dynamo 1.5</h3><p>NVIDIA released Snapshot as a standalone Kubernetes operator for inference workers.</p><span data-ref="september">Release notes</span></article>
+    <article><time>10 Nov</time><h3>NVIDIA Snapshot</h3><p>Restoring initialized CPU and GPU memory brings compatible replicas online in seconds.</p><span data-ref="snapshot">Technical blog</span></article>
+    <article><time>19 Nov</time><h3>NVIDIA Dynamo</h3><p>Another worker can resume eligible requests from the prompt and generated tokens.</p><span data-ref="november">NVIDIA blog</span> <span data-ref="migration">Design</span></article>
   </div>
-  <p class="close"><strong>Our approach</strong> moves the entire state of a running application and verifies the handoff. For voice, that includes what the model heard, remembers and is still saying.</p>
+  <p class="close"><strong>GPU Defrag</strong> lets each model define its live state. We move that state and verify the next output. For voice, that includes the model’s memory and the speech it’s still producing.</p>
 </section>
 </main>
 <footer><div class="locator"><b id="counter"></b><span id="section"></span></div>

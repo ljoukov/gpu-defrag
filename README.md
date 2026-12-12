@@ -4,6 +4,10 @@ Move a running Haru-4B voice call between two NVIDIA L4s. The caller keeps one W
 
 **[Watch a measured one-minute call](evidence/example.mp4)** · [How migration works](docs/live-migration.md) · [Architecture](docs/architecture.md) · [Results](docs/results.md) · [Deploy](docs/deploy.md) · [Protocol](docs/protocol.md) · [Lean proof](proof/README.md) · [Dependencies](docs/dependencies.md)
 
+[![Haru answers on GPU A while GPU B copies the conversation. The caller and Haru both have subtitles.](docs/screenshots/demo.png)](docs/screenshots/README.md)
+
+[See the call move to B](docs/screenshots/demo-on-b.png) · [See it move back to A](docs/screenshots/demo-back-on-a.png) · [Browse the slides](docs/screenshots/README.md#pitch) · [Follow the Lean proof](docs/screenshots/README.md#protocol-verification)
+
 The C++20 runtime treats a GPU job as a sequence of stateful steps. It loads immutable weights once per worker and moves only the live session. Haru is the first inference adapter. A deterministic CPU delay line exercises the same code without a GPU. Workloads need an adapter and a safe boundary between steps.
 
 In the [measured Chrome demo](evidence/browser-3d.json), the call moved A → B → A → B. All 450 frames and tokens matched an uninterrupted run. The browser consumed 1,440,000 reply samples with zero buffer underruns. Other network conditions can introduce gaps.
@@ -20,6 +24,8 @@ node scripts/pitch.mjs
 Use the arrow keys to navigate, **F** for full screen and **O** for the overview. On [slide 4](http://127.0.0.1:7451/slides/#4), press **P** to play or pause the recorded handoff. Drag the timeline to see frame 133 on A and 134 on B. [Slide 10](http://127.0.0.1:7451/slides/#10) opens the separate console. Start that server in another terminal using one of the modes below.
 
 The [technical stack](http://127.0.0.1:7451/slides/#6) separates the C++ runtime and model adapter from the inference engine. The [state size slide](http://127.0.0.1:7451/slides/#7) compares the [contents of all three checkpoints](docs/live-migration.md#checkpoint-sizes-in-the-browser-test). [Lean verification](http://127.0.0.1:7451/slides/#11) shows what the protocol preserves. On the [counterexample](http://127.0.0.1:7451/slides/#12), replay the missing frame to see why matching answers alone are insufficient.
+
+The [eight-slide proof walkthrough](http://127.0.0.1:7451/slides/#16) follows the 15-slide pitch. On slide 18, replay frame 133 to bring B level with A. Slide 20 shows the two lines of Lean that make the switch safe. On slide 21, change how many replies match before a stale worker takes over. Slide 22 lets you choose what happens when the two GPUs answer.
 
 ## Try it
 

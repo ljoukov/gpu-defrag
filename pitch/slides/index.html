@@ -16,6 +16,7 @@
 </defs></svg>
 <header><span class="brand"><img src="../brand.svg" alt="">GPU Defrag</span>
 <div class="tools">
+<a class="ref pitch-return" href="#12">← Back to the pitch</a>
 <button id="show" title="Slide overview (O)" aria-label="Slide overview"><svg class="symbol"><use href="#grid"/></svg></button>
 <button id="expand" title="Full screen (F)" aria-label="Full screen"><svg class="symbol"><use href="#zoom"/></svg></button></div></header>
 <main aria-label="Presentation">
@@ -176,7 +177,7 @@
       <h3>What we proved</h3>
       <p>After any number of handoffs, the published outputs and the active worker’s state match an uninterrupted run. Each frame appears exactly once, in order.</p>
       <p class="premise"><b>Assumptions</b> Each step is deterministic and restoring a checkpoint recovers the complete state.</p>
-      <a class="ref" href="/proof/Migration.lean" target="_blank" rel="noopener">Read the Lean 4 proof ↗</a>
+      <div class="actions"><a class="ref deep-link" href="#16">Explore the proof →</a><a class="ref" href="/proof/Migration.lean" target="_blank" rel="noopener">Lean 4 source ↗</a></div>
     </div>
     <div class="proof-example">
       <div class="proof-label">Uninterrupted execution <span>GPU A</span></div>
@@ -191,7 +192,7 @@
 <section hidden data-title="Lean counterexample" class="split lean" data-bg="#ffe6e6">
   <div><div class="kicker">What Lean caught · A counterexample</div><h2>Same answer.<br><em>Wrong state.</em></h2>
   <p>Imagine a model that counts frames but says zero until asked for the count. Lean shows that B can match every replay and the live trial while one frame behind.</p>
-  <div class="cite"><a class="ref" href="/docs/live-migration.md" target="_blank" rel="noopener">Lean counterexample ↗</a> · Valid for any positive replay length</div></div>
+  <div class="cite"><a class="ref" href="/docs/live-migration.md" target="_blank" rel="noopener">Lean counterexample ↗</a> · <a class="ref deep-link" href="#21">Try a million replays →</a></div></div>
   <div class="rule">
     <div class="r-head">Hidden counter</div><div>GPU A</div><div>GPU B</div>
     <span>Replay five frames</span><b>5</b><b>5</b>
@@ -234,6 +235,159 @@
     <article><time>19 Nov</time><h3>NVIDIA Dynamo</h3><p>Another worker can resume eligible requests from the prompt and generated tokens.</p><span data-ref="november">NVIDIA blog</span> <span data-ref="migration">Design</span></article>
   </div>
   <p class="close"><strong>GPU Defrag</strong> lets each model define its live state. We move that state and verify the next output. For voice, that includes the model’s memory and the speech it’s still producing.</p>
+</section>
+<!-- The main pitch keeps its original order. The proof can also be presented on its own. -->
+<section hidden data-appendix data-title="The promise" class="deep promise" data-bg="#f3edff">
+  <div class="kicker">Protocol verification · Defrag.continuity</div>
+  <h2>What counts as <em>the same call?</em></h2>
+  <p class="opening">Give two copies of Haru the same microphone input. Leave one on a single GPU. Move the other as often as you like. Stop after any number of replies, say 134.</p>
+  <div class="claims">
+    <div><code>s.visible = transcript job input s.next</code><p><b>Same replies.</b> Every output the router published agrees with the uninterrupted run.</p></div>
+    <div><code>s.visible.map Prod.fst = List.range s.next</code><p><b>Same order.</b> The frame numbers are exactly 0 through 133. Each appears once.</p></div>
+    <div><code>s.live = stateAt job input s.next</code><p><b>Same memory.</b> The new owner is in the very state the original would be in before frame 134.</p></div>
+  </div>
+  <div class="deep-foot"><span>The last claim is why you can move the call again.</span><a class="ref" href="/proof/Migration.lean" target="_blank" rel="noopener">Read the theorem ↗</a></div>
+</section>
+
+<section hidden data-appendix data-title="The model contract" class="deep split contract" data-bg="#e0f8ff">
+  <div>
+    <div class="kicker">Protocol verification · Adapter</div>
+    <h2>Where did the<br><em>dice go?</em></h2>
+    <p>Haru samples its replies. If B rolls a fresh die, it may say something else. So we copy the random generator too.</p>
+    <p>We fix the inputs and give one router the right to publish. Then the proof needs two things from the model.</p>
+  </div>
+  <div class="contract-laws">
+    <div class="law">
+      <h3>Each step is deterministic.</h3>
+      <div class="equation"><span>state</span><i>+</i><span>input</span><i>→</i><span>new state</span><i>+</i><span>reply</span></div>
+      <p>The same state and input must give the same new state and reply on both devices.</p>
+    </div>
+    <div class="law">
+      <h3>Restoring loses nothing.</h3>
+      <div class="equation restore"><span>state</span><i>→</i><b>save → restore</b><i>→</i><span>state</span></div>
+      <p>Lean calls this <code>∀ s, roundtrip s = s</code>. It includes every buffer that could affect a later sound.</p>
+    </div>
+    <a class="ref" href="#7">See what Haru has to remember →</a>
+  </div>
+</section>
+
+<section hidden data-appendix data-title="The invariant" class="deep split positions" data-bg="#fff3d4">
+  <div>
+    <div class="kicker">Protocol verification · Valid.candidate</div>
+    <h2>B is allowed<br>to <em>fall behind.</em></h2>
+    <p>Suppose A has answered frame 133. B has only answered 132. Why would their states be equal?</p>
+    <p>Each has the state a single GPU would have <strong>at its own next frame</strong>. That fact stays true while A is talking.</p>
+    <a class="ref" href="#4">Play the original handoff →</a>
+  </div>
+  <div class="cursor-demo">
+    <div class="cursor-legend"><b>After the snapshot at 75</b><span>Next input</span></div>
+    <div class="cursor-line"><b>GPU A</b><div class="tiles" id="lineA"></div><strong>134</strong></div>
+    <div class="cursor-line"><b>GPU B</b><div class="tiles" id="lineB"></div><strong id="nextB">133</strong></div>
+    <div class="read-head" aria-live="polite">
+      <div><code>A = stateAt 134</code><span id="cursorEqual">1 behind</span></div>
+      <code id="cursorB">B = stateAt 133</code>
+    </div>
+    <label class="cursor-legend" for="cursor"><span>Replay on B</span><b id="replayed">58 of 59 inputs</b></label>
+    <input id="cursor" type="range" min="75" max="134" value="133" aria-label="GPU B next input">
+    <div class="cursor-control"><button id="advanceB" class="btn">Replay frame 133</button><span id="eligibility" role="status">B can’t take over yet.</span></div>
+  </div>
+</section>
+
+<section hidden data-appendix data-title="Proof by induction" class="deep induction" data-bg="#e0faf2">
+  <div class="kicker">Protocol verification · Reach → Valid</div>
+  <h2>How many moves <em>did we check?</em></h2>
+  <p class="opening">The last action must be one of six. We prove the rule at the start and show that each later action preserves it. Lean checks all six cases.</p>
+  <div class="steps">
+    <div><code>start</code><p>Start both runs in the same state with an empty list of replies.</p></div>
+    <div><code>freeze</code><p>Copy A at frame <i>k</i>. Lossless restore gives B the reference state at <i>k</i>.</p></div>
+    <div><code>publish</code><p>A takes one step. The router appends its reply. B can stay where it is.</p></div>
+    <div><code>replay</code><p>B takes one checked step toward A. The caller hears no second copy.</p></div>
+    <div><code>drop</code><p>Throw B away. Nothing about A or the published replies changes.</p></div>
+    <div><code>commit</code><p>Once B catches up, publish its next reply and make it the owner.</p></div>
+  </div>
+  <div class="deep-foot"><span>So the proof covers every finite schedule, including failed attempts.</span><a class="ref" href="/proof/Migration.lean" target="_blank" rel="noopener">Defrag.invariant ↗</a></div>
+</section>
+
+<section hidden data-appendix data-title="The commit case" class="deep commit" data-bg="#eeeaff">
+  <div class="kicker">Protocol verification · The commit case</div>
+  <h2>The proof turns on <em>two lines.</em></h2>
+  <div class="rewrite">
+    <div>
+      <pre><code><b>have</b> same := (ih.candidate d held).2.2</code></pre>
+      <p>From the previous step, take the fact about B’s state. Here <code>d</code> is B and <code>s</code> is the live session.</p>
+      <div class="identity">d.state = stateAt job input <b>d.next</b></div>
+    </div>
+    <div>
+      <pre><code><b>rw</b> [caught] <b>at</b> same</code></pre>
+      <p>The handoff requires <code>d.next = s.next</code>. Lean can now substitute A’s position for B’s.</p>
+      <div class="identity">d.state = stateAt job input <b>s.next</b></div>
+    </div>
+  </div>
+  <p class="deduction">Now B starts frame 134 in exactly the right state. The same input gives the same reply <strong>and the same state for frame 135</strong>. We can use the argument again.</p>
+  <div class="deep-foot"><span>The scheduler can veto a move before publication. The proof works for any choice of <code>grant</code>.</span></div>
+</section>
+
+<section hidden data-appendix data-title="A failed shortcut" class="deep split witness" data-bg="#ffe6ee">
+  <div>
+    <div class="kicker">Protocol verification · stale_counterexample</div>
+    <h2>Would a million<br>matches <em>do?</em></h2>
+    <p>Try removing just the rule that B must catch up. Our toy model counts inputs. It says zero until you ask for the count.</p>
+    <p>After <i>n</i> good replays, A gets one more input. Both then say zero on the trial. Promote B anyway and ask for the count.</p>
+    <div class="cite"><a class="ref" href="/docs/live-migration.md" target="_blank" rel="noopener">Lean proves this for every n &gt; 0 ↗</a></div>
+  </div>
+  <div class="witness-demo">
+    <div class="cursor-legend"><b>Matching replays</b><span>Choose n</span></div>
+    <div class="options" id="proofCount" role="group" aria-label="Number of verified replays">
+      <button data-n="1">1</button><button data-n="5">5</button><button data-n="1000">1,000</button><button data-n="1000000" aria-pressed="true">1,000,000</button>
+    </div>
+    <div class="branch-values">
+      <div><span>Keep A</span><span>Take stale B</span></div>
+      <div><b>0</b><b>0</b><small>Trial reply</small></div>
+      <div aria-live="polite"><b id="answerA">1,000,002</b><b id="answerB">1,000,001</b><small>Next reply</small></div>
+    </div>
+    <p><code>trial_output</code> proves the trial sounds the same. One step later, the missing input matters.</p>
+  </div>
+</section>
+
+<section hidden data-appendix data-title="The C++ decision" class="deep gate" data-bg="#e2f5ff">
+  <div class="kicker">Implementation · Barrier::ready and Call::step</div>
+  <h2>Who answers <em>frame 134?</em></h2>
+  <div class="gate-body">
+    <div>
+      <p>Before we even try B, the router checks that B replayed at least one frame and both workers are ready for the same input.</p>
+      <pre><code>target &gt; snapshot &amp;&amp;
+target == source &amp;&amp; source == next</code></pre>
+      <p>We check a SHA-256 hash for each replay. On the trial we compare the actual bytes and allow B 15 ms after A replies.</p>
+    </div>
+    <div>
+      <div class="cursor-legend"><b>Both GPUs run frame 134</b><span>Choose a result</span></div>
+      <div class="options" id="trialCase" role="group" aria-label="Result of the trial">
+        <button data-result="pass" aria-pressed="true">Match</button><button data-result="late">Late</button><button data-result="differ">Different</button><button data-result="veto">Drained</button>
+      </div>
+      <div class="gate-output" aria-live="polite">
+        <div class="gate-track"><span>132 · A</span><span>133 · A</span><strong id="cutFrame">134 · B</strong></div>
+        <p id="verdict">B is on time, the bytes match and the scheduler still grants B the slot. The router sends B’s reply once and retires A.</p>
+      </div>
+    </div>
+  </div>
+  <div class="deep-foot"><span>The C++ test checks all 16,796 legal orders of ten publications and ten replays.</span><a class="ref" href="https://github.com/ljoukov/gpu-defrag/blob/main/src/call.cpp#L218-L268" target="_blank" rel="noopener">Read Call::step ↗</a></div>
+</section>
+
+<section hidden data-appendix data-title="Safety and timing" class="deep split timing" data-bg="#fff0df">
+  <div>
+    <div class="kicker">Protocol verification · What we measured</div>
+    <h2>A correct call<br>can still <em>pause.</em></h2>
+    <p>In ten minutes on two L4s we moved a call 13 times. All 4,500 replies matched the control. But frame 2,374 arrived late.</p>
+    <p>Lean checks our model of the protocol. We test the C++ and CUDA code separately. To find a pause, we have to measure time.</p>
+    <div class="actions"><a class="btn" href="#13">Resume the pitch <svg><use href="#next"/></svg></a><a class="ref" href="#16">Restart the proof</a></div>
+  </div>
+  <figure class="arrivals">
+    <figcaption>Time between replies <span>ms</span></figcaption>
+    <div id="arrivalPlot" role="img" aria-label="Reply intervals for frames 2368 to 2380. Frame 2374 arrived 348.7 milliseconds after the preceding frame."></div>
+    <div class="time-axis"><span>2,368</span><b>2,374</b><span>2,380</span></div>
+    <p>With 160 ms of audio in reserve, these arrivals predict a <strong>55 ms gap</strong>. The handoff came 100 frames later, at 2,474.</p>
+    <a class="ref" href="https://github.com/ljoukov/gpu-defrag/tree/main/evidence/regional-600" target="_blank" rel="noopener">Ten-minute trace ↗</a>
+  </figure>
 </section>
 </main>
 <footer><div class="locator"><b id="counter"></b><span id="section"></span></div>

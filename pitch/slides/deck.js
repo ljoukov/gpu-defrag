@@ -13,6 +13,7 @@
     slides.forEach((slide,n)=>{if(slide.hidden!==(n!==i))slide.hidden=n!==i});
     index=i;
     const page=slides[i],name=page.dataset.title;
+    document.body.toggleAttribute('data-appendix',page.hasAttribute('data-appendix'));
     document.body.style.backgroundColor=page.dataset.bg;
     if(location.hash!==('#'+(i+1)))history.replaceState(null,'','#'+(i+1));
     document.title=name+' — GPU Defrag';
@@ -30,11 +31,17 @@
   }
   slides.forEach((page,i)=>{
     const button=document.createElement('button');
+    button.toggleAttribute('data-appendix',page.hasAttribute('data-appendix'));
     button.title=(i+1)+'. '+page.dataset.title;
     button.setAttribute('aria-label',button.title);
     button.onclick=()=>go(i);
     $('#dots').append(button);
     const entry=document.createElement('li');
+    if(page.hasAttribute('data-appendix') && !slides[i-1]?.hasAttribute('data-appendix')){
+      const heading=document.createElement('h3');
+      heading.textContent='Protocol verification';
+      entry.append(heading);
+    }
     const jump=document.createElement('button');
     jump.innerHTML=`<small>${num(i+1)}</small>${page.dataset.title}`;
     jump.onclick=()=>{overview.close();go(i);};
@@ -212,4 +219,72 @@
     moves=trace.moves;
     choose(index);
   }).catch(()=>{ /* Use the embedded measurements. */ });
+})();
+
+// A paused source at the first browser handoff. Both cursors name the next input.
+(() => {
+  const $=id=>document.getElementById(id);
+  const slider=$('cursor'),cut=+slider.max,snapshot=+slider.min;
+  function historyLine(id,next){
+    $(id).replaceChildren(...Array.from({length:5},(_,i)=>{
+      const cell=document.createElement('span');
+      const n=next-5+i;
+      cell.textContent=n<snapshot?'–':String(n);
+      return cell;
+    }));
+  }
+  historyLine('lineA',cut);
+  function replay(){
+    const next=+slider.value,lag=cut-next;
+    historyLine('lineB',next);
+    $('nextB').textContent=next;
+    $('cursorB').textContent='B = stateAt '+next;
+    $('cursorEqual').textContent=lag?lag+' behind':'Aligned';
+    $('cursorEqual').toggleAttribute('data-ready',!lag);
+    $('replayed').textContent=(next-snapshot)+' of '+(cut-snapshot)+' inputs';
+    $('eligibility').textContent=lag?'B can’t take over yet.':'Both can try frame '+cut+'.';
+    $('advanceB').textContent=lag?'Replay frame '+next:'Go back one frame';
+  }
+  slider.oninput=replay;
+  $('advanceB').onclick=()=>{
+    slider.value=+slider.value===cut?cut-1:+slider.value+1;
+    replay();
+  };
+  replay();
+
+  function choices(id,fn){
+    const buttons=[...$(id).querySelectorAll('button')];
+    function select(button){
+      buttons.forEach(b=>b.setAttribute('aria-pressed',String(button===b)));
+      fn(button.dataset);
+    }
+    buttons.forEach(b=>b.onclick=()=>select(b));
+    select(buttons.find(b=>b.getAttribute('aria-pressed')==='true'));
+  }
+  // Defrag.Stale.stale_counterexample asks for the count after the trial.
+  choices('proofCount',({n})=>{
+    $('answerA').textContent=(+n+2).toLocaleString('en-US');
+    $('answerB').textContent=(+n+1).toLocaleString('en-US');
+  });
+
+  const verdicts={
+    pass:'B is on time, the bytes match and the scheduler still grants B the slot. The router sends B’s reply once and retires A.',
+    late:'B misses the 15 ms window after A replies. The router sends A’s reply and checks B’s late answer as replay. Four misses end the attempt.',
+    differ:'The replies differ by even one byte. The router publishes A’s reply and abandons this move.',
+    veto:'The replies match, but the scheduler has withdrawn B’s slot. A stays in charge and the router sends A’s reply.'
+  };
+  choices('trialCase',({result})=>{
+    $('cutFrame').textContent='134 · '+(result==='pass'?'B':'A');
+    $('cutFrame').toggleAttribute('data-switch',result==='pass');
+    $('verdict').textContent=verdicts[result];
+  });
+  // Consecutive differences of column 1 in evidence/regional-600/migrated.timing.json,
+  // zero-based frames 2368–2380, in milliseconds rounded to a tenth.
+  [135,137.8,127.8,133.2,134.4,132.3,348.7,40.9,41.2,102.8,133.1,132.8,137.6].forEach((ms,i)=>{
+    const bar=document.createElement('span');
+    bar.style.height=(ms/4)+'%';
+    bar.title='Frame '+(2368+i)+' · '+ms+' ms';
+    if(i===6)bar.innerHTML='<b>'+ms+' ms</b>';
+    $('arrivalPlot').append(bar);
+  });
 })();

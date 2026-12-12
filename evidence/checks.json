@@ -1,0 +1,14 @@
+[
+  {
+    "id": "61d088f6f44a7ead3eedfb0a9b83d3fb",
+    "model": "haru4/q8/1b4b06c/state2/en1/c372a527e63ca4251429a48863535b8bca03ebd6f414bbf31f28a9d175349934",
+    "seed": "7",
+    "codec": "opus",
+    "reference": false,
+    "frames": 450,
+    "input_sha256": "0b5e0fab3c13ff48c1b92643969fbd2038bbb746715fc89a2f23b663c4861d2e",
+    "pcm_sha256": "1c89a7c123d2a8334b83666d0e0954bddb53d037f5f1e14fd957bdfa5792c62e",
+    "tokens_sha256": "85287b7298fd22ff91db3bf3e0314a21b76cc37f354e84ff425e4ec4dd9c5776",
+    "raw_frames_sha256": "4ddef09c01881e1a8f940307f3e36173c6dcba9776113787c34358331a8479ab"
+  }
+]

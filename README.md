@@ -2,7 +2,7 @@
 
 **GPU Defrag is an operating system for GPU inference.** A cluster can be half empty and still have no free GPU. We treat inference jobs like applications that can move while they run. If the sessions on two GPUs fit on one, the scheduler can bring them together and free an entire GPU for the next job.
 
-**The demo moves a live voice call between two NVIDIA L4s.** A C++20 router runs on the CPU and keeps one WebSocket open for the caller. The GPU workers run `speech.cpp` on CUDA using `ggml`, the tensor library behind `llama.cpp`. While the first GPU keeps answering, the second restores the conversation state and replays the audio that arrived during the transfer. The router switches only after both GPUs reach the same frame and their replies match byte for byte.
+**The demo moves a live voice call between two NVIDIA GPUs.** A C++20 router runs on the CPU and keeps one WebSocket open for the caller. The GPU workers run `speech.cpp` on CUDA using `ggml`, the tensor library behind `llama.cpp`. While the first GPU keeps answering, the second restores the conversation state and replays the audio that arrived during the transfer. The router switches only after both GPUs reach the same frame and their replies match byte for byte.
 
 **[Watch a measured one-minute call](evidence/example.mp4)** · [How migration works](docs/live-migration.md) · [Architecture](docs/architecture.md) · [Results](docs/results.md) · [Deploy](docs/deploy.md) · [Protocol](docs/protocol.md) · [Lean proof](proof/README.md) · [Dependencies](docs/dependencies.md)
 
@@ -73,7 +73,7 @@ Run from this directory. The console binds to [127.0.0.1:7450](http://127.0.0.1:
 
 | Mode | Command | What runs |
 | --- | --- | --- |
-| Recorded | `scripts/demo.sh --replay` | Saved audio from two L4s and the actual frame log. No cloud access. |
+| Recorded | `scripts/demo.sh --replay` | Saved audio from two GPUs and the actual frame log. No cloud access. |
 | Local | `scripts/demo.sh --local` | Builds and starts two local C++ workers and a router. The CPU echo is deliberately stateful. |
 | Live | `scripts/demo.sh` | Private Cloud Run router and two on-demand L4 workers. Requires [connection settings](docs/deploy.md#connect-to-an-existing-deployment) and Google login. |
 

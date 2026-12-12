@@ -1,0 +1,113 @@
+<!doctype html>
+<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>GPU Defrag — An operating system for GPU inference</title>
+<link rel="icon" href="brand.svg"><link rel="preload" href="/web/type.woff2" as="font" type="font/woff2" crossorigin>
+<link rel="stylesheet" href="theme.css"><link rel="stylesheet" href="world.css"><link rel="stylesheet" href="story.css">
+<script type="importmap">{"imports":{"three":"/three.module.min.js"}}</script>
+<script defer src="visuals.js"></script><script defer src="story.js"></script><script type="module" src="world.mjs"></script>
+</head><body>
+<svg class="icons" aria-hidden="true" width="0" height="0"><defs>
+<symbol id="out" viewBox="0 0 24 24"><path d="M5 19 19 5M7 5h12v12"/></symbol>
+<symbol id="next" viewBox="0 0 24 24"><path d="M4 12h16m-7-7 7 7-7 7"/></symbol>
+<symbol id="layers" viewBox="0 0 24 24"><path d="m3 8 9-5 9 5-9 5zM3 12l9 5 9-5M3 16l9 5 9-5"/></symbol>
+</defs></svg>
+<div class="mast">
+<header class="wrap"><a href="#" class="brand"><img src="brand.svg" alt="">GPU Defrag</a>
+<nav><a href="#architecture">How it works</a><a href="#results">Voice test</a><a href="#economics">Economics</a></nav>
+<div class="actions"><a class="link" href="./slides/" target="_blank" rel="noopener">Slides <svg><use href="#layers"/></svg></a><a class="btn" href="http://127.0.0.1:7450/?sample" target="_blank" rel="noopener">Live demo <svg><use href="#out"/></svg></a></div>
+</header>
+</div>
+<main>
+<div class="lead"><div class="wrap two">
+  <div class="copy"><div class="kicker">Serverless GPU infrastructure</div>
+    <h1>Change GPUs.<br><em>Keep talking.</em></h1>
+    <p>Your AI application keeps its memory and its connection. GPU Defrag moves the running job to another GPU when the fleet needs to make room.</p>
+    <div class="actions"><a class="btn" href="http://127.0.0.1:7450/?sample" target="_blank" rel="noopener">Try the live call <svg><use href="#out"/></svg></a>
+    <a href="slides/" class="btn secondary" target="_blank" rel="noopener">View pitch <svg><use href="#next"/></svg></a></div>
+  </div>
+  <div class="hero" data-world="cover" data-art="hero"></div>
+</div>
+<div class="wrap facts"><div><b>60 seconds</b><span>One continuous call</span></div><div><b>2 NVIDIA L4s</b><span>Google Cloud, Belgium</span></div><div><b>3 handoffs</b><span>A → B → A → B</span></div><div><b>0 ms</b><span>Measured playback gap</span></div></div></div>
+<section id="capacity" class="wrap two">
+  <div class="copy"><div class="kicker">01 / Stranded capacity</div><h2>Three short openings.<br><em>One long job.</em></h2>
+    <p>A fleet can have enough free GPU time to serve a customer and still turn them away. The time is scattered across machines.</p>
+    <p>In this example, no GPU is free for half an hour. Move the job twice and those short windows cover the entire session. Their overlap gives each new GPU time to catch up.</p>
+  </div>
+  <div data-art="openings"></div>
+</section>
+<section class="tint" id="architecture"><div class="wrap">
+  <div class="kicker">02 / Architecture</div><h2>An operating system <br>for <em>GPU inference.</em></h2>
+  <div class="two architecture">
+    <div class="copy"><h3>An inference job is an application.</h3>
+    <p>Developers submit a session with a few simple operations. The runtime decides where to run it, when to move it and which machine to release.</p>
+    <p>The browser stays connected to a CPU router. That router assigns the job to a compatible GPU and sends the user exactly one reply per frame, even while two GPUs are working.</p>
+    <details><summary>What travels with a voice call?</summary><p>Each worker loads the same Haru-4B weights. We transfer the conversation’s attention cache, recurrent and convolution state, audio encoder and decoder history, last token, audio latent and sampling state.</p><p>The first move in the browser test transferred 117.6 MB. The model weights, about 6.6 GB, stayed in place.</p></details>
+    </div>
+    <div class="contract">
+      <div class="contract-top">Application interface <span>C++20</span></div>
+      <dl>
+      <div><dt>start</dt><dd>Open a session with a voice and seed.</dd></div>
+      <div><dt>step</dt><dd>Read 133 ms of audio and reply.</dd></div>
+      <div><dt>save</dt><dd>Capture everything the session remembers.</dd></div>
+      <div><dt>restore</dt><dd>Resume at the next frame on a new GPU.</dd></div>
+      </dl>
+    </div>
+  </div>
+  <div class="walk">
+    <div class="walkhead"><h3>Move a call while it’s in progress.</h3><button id="step" class="btn">Next step <svg><use href="#next"/></svg></button></div>
+    <div class="route-demo" id="route" data-phase="0">
+      <div class="router">One WebSocket <span>·</span> CPU router</div><div class="wires"></div>
+      <div class="machines"><div class="from"><b>GPU A</b><span id="fromText">Serving</span></div><div class="channel"><span></span></div><div class="to"><b>GPU B</b><span id="toText">Loading weights</span></div></div>
+    </div>
+    <div class="steps" role="group" aria-label="Handoff phases">
+      <button aria-pressed="true">1. Prepare</button><button aria-pressed="false">2. Copy</button>
+      <button aria-pressed="false">3. Catch up</button><button aria-pressed="false">4. Switch</button>
+    </div>
+    <p id="detail" aria-live="polite">The scheduler reserves GPU B and starts it if needed. GPU A keeps answering the caller.</p>
+  </div>
+</div></section>
+<section id="results" class="wrap two">
+  <div class="copy"><div class="kicker">03 / The voice test</div><h2>What did the<br><em>caller hear?</em></h2>
+    <p>We ran the same minute of speech twice. In the second run, we moved the call three times. All 1,440,000 audio samples and every model token matched the uninterrupted run.</p>
+    <p>The three transfers took 8.2 to 9.0 seconds each in the background. With a 240 ms buffer, the browser inserted <strong>zero milliseconds of silence.</strong></p>
+    <div class="actions"><a class="btn" href="http://127.0.0.1:7450/?sample" target="_blank" rel="noopener">Open voice demo <svg><use href="#out"/></svg></a><span data-ref="trace">View raw timings</span></div>
+  </div>
+  <figure><div data-art="proof"></div><figcaption>Each bar is a measured round trip. Colour shows which GPU delivered that frame. Vertical lines mark handoffs.</figcaption></figure>
+</section>
+<section id="safety" class="pink"><div class="wrap two">
+  <div class="copy"><div class="kicker">04 / Verified handoff</div>
+    <h2>Right answer.<br><em>Wrong state.</em></h2>
+    <p>Imagine a model that counts inputs but always answers zero until you ask for the count. GPU B can match every reply it replays and still be one frame behind.</p>
+    <p>We proved this counterexample in Lean for any positive number of matching frames. The router checks that both GPUs reach the same frame and compares their next answers before switching.</p>
+    <details><summary>What the proof guarantees</summary><p>Given deterministic steps and lossless restore, Lean proves that any finite sequence of moves in the protocol preserves every published output in order and the active model’s internal state. We test the C++ implementation and GPU audio separately.</p><a class="ref" href="/proof/Migration.lean" target="_blank" rel="noopener">Read the Lean proof ↗</a></details>
+  </div>
+  <div class="counter">
+    <div class="control"><label for="count">Matching replays</label><output id="matches" for="count">5</output></div>
+    <input type="range" id="count" min="1" max="100" value="5">
+    <p>GPU A takes one extra step. Both GPUs then answer zero on a trial. Ask them for the hidden count.</p>
+    <div class="duo"><div>GPU A<b id="valueA">7</b></div><div>GPU B<b id="valueB">6</b></div></div>
+    <div class="verdict"><span id="verdict" aria-live="polite">One frame behind. Switch blocked.</span><button id="catch" class="btn">Catch up</button></div>
+  </div>
+</div></section>
+<section class="wrap" id="economics">
+ <div class="kicker">05 / Fleet economics</div><h2>What is a spare <em>GPU-hour worth?</em></h2>
+ <div class="two calculator">
+   <div><p>In a six-month study covering 155,410 GPUs, Alibaba reported 68% allocation for high-priority jobs and 93% with lower-priority jobs filling gaps. <span data-ref="alibaba">OSDI 2026</span></p>
+   <p>MarketsandMarkets estimates the global GPU-as-a-service category at <strong>$37.4B in 2026</strong> and forecasts <strong>$224.1B in 2032</strong>. Our target is the share that operators can supply from short, reclaimable windows. <span data-ref="market">Market study</span></p>
+   <div class="value"><span>Annual platform fees in this example</span><output id="annual">$1.97M</output><p id="basis">13.14M GPU-hours sold · $19.71M rental volume</p></div></div>
+   <form id="calc"><div class="contract-top">Fleet assumptions <button type="reset" class="ref">Reset</button></div>
+   <div id="ranges"></div></form>
+ </div>
+</section>
+<section id="sources" class="tint"><div class="wrap">
+ <div class="kicker">06 / Research</div><h2>How this fits with <em>NVIDIA’s work.</em></h2>
+ <div class="research">
+ <article><h3>Move a request</h3><p>Llumnix showed how to copy an LLM’s attention cache while it generates tokens. NVIDIA Dynamo can resume eligible generations on a new worker using the prompt and the tokens already produced.</p><span data-ref="llumnix"></span><span data-ref="november">NVIDIA · 19 Nov 2026</span><span data-ref="migration">Migration design</span></article>
+ <article><h3>Start a replica</h3><p>Dynamo 1.5 separated Snapshot into its own Kubernetes operator in September. In November NVIDIA showed how a prepared CPU and GPU memory image can bring compatible replicas online in seconds.</p><span data-ref="september">Dynamo · 18 Sep 2026</span><span data-ref="snapshot">Snapshot · 10 Nov 2026</span></article>
+ <article><h3>Move an application</h3><p>Our runtime moves a session while it continues listening and speaking. The model defines its own state. The runtime replays recent inputs, verifies the result and transfers ownership at a single frame.</p><a class="ref" href="/docs/live-migration.md" target="_blank" rel="noopener">Engineering notes and counterexample ↗</a></article>
+ </div>
+ <div class="end"><h3>See a running job change GPUs.</h3><div class="actions"><a class="btn" href="slides/" target="_blank" rel="noopener">Pitch deck <svg><use href="#next"/></svg></a><a class="btn secondary" href="http://127.0.0.1:7450/?sample" target="_blank" rel="noopener">Live demo <svg><use href="#out"/></svg></a></div></div>
+</div></section>
+</main>
+<footer class="wrap"><a href="#" class="brand"><img src="brand.svg" alt="">GPU Defrag</a><span>3D Earth adapted from <a href="https://www.solarsystemscope.com/textures/" target="_blank" rel="noopener">Solar System Scope</a> · <a href="https://creativecommons.org/licenses/by/4.0/" target="_blank" rel="noopener">CC BY 4.0</a> · Rendered with Three.js</span></footer>
+</body></html>

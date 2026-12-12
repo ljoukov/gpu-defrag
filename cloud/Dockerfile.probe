@@ -1,0 +1,7 @@
+FROM node:24-bookworm-slim
+WORKDIR /app
+COPY scripts/ scripts/
+COPY web/caller.wav web/console.mjs web/
+COPY cloud/regional.mjs cloud/
+USER node
+ENTRYPOINT ["node","cloud/regional.mjs"]

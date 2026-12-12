@@ -1,0 +1,230 @@
+{
+  "actions": [
+    {
+      "command": "move",
+      "frame": 98,
+      "ms": 13066.718,
+      "via": "socket"
+    },
+    {
+      "command": "move",
+      "frame": 180,
+      "ms": 24000.152,
+      "via": "socket"
+    },
+    {
+      "ack_ms": 36025.506,
+      "command": "drain",
+      "frame": 270,
+      "ms": 36000.505,
+      "node": "a",
+      "via": "http"
+    }
+  ],
+  "began": "2026-12-12T15:05:13.243Z",
+  "comparison": {
+    "control_id": "e62664816e518770b83e458182e4e40a",
+    "control_pcm_sha256": "4eeb273c2d57b21402de2dde219ba6ae847dddb8de8e286324fa814a4f773e9f",
+    "control_tokens_sha256": "daebce5e282b2398316175892505cf84b57670e0e16d027f17acfc317d8e0575",
+    "first_pcm_difference": -1,
+    "mismatched_pcm": 0,
+    "mismatched_tokens": 0
+  },
+  "compute_ms": {
+    "max": 78.427,
+    "p50": 37.4,
+    "p95": 40.598,
+    "p99": 47.408
+  },
+  "ended": true,
+  "frames": 450,
+  "greeting": {
+    "device": "NVIDIA L4",
+    "event": "ready",
+    "id": "a665ee62518ddc4b0662d038f4788c27",
+    "model": "haru4/q8/1b4b06c/state1/en1/c372a527e63ca4251429a48863535b8bca03ebd6f414bbf31f28a9d175349934",
+    "node": "a",
+    "sample_rate": 24000,
+    "samples": 3200,
+    "seed": "7",
+    "setup_ms": 368.567118,
+    "uuid": "GPU-ffef7d9f-cb42-7a7f-7f6d-db4b7e879e97"
+  },
+  "input_sha256": "0b5e0fab3c13ff48c1b92643969fbd2038bbb746715fc89a2f23b663c4861d2e",
+  "interarrival_ms": {
+    "max": 170.508,
+    "p50": 133.35,
+    "p95": 138.245,
+    "p99": 146.18
+  },
+  "mode": "paced",
+  "pcm_sha256": "4eeb273c2d57b21402de2dde219ba6ae847dddb8de8e286324fa814a4f773e9f",
+  "playout": [
+    {
+      "events": 6,
+      "gap_ms": 38.024,
+      "gaps": [
+        {
+          "ms": 0.696,
+          "seq": 9
+        },
+        {
+          "ms": 1.611,
+          "seq": 90
+        },
+        {
+          "ms": 5.269,
+          "seq": 105
+        },
+        {
+          "ms": 2.796,
+          "seq": 184
+        },
+        {
+          "ms": 9.92,
+          "seq": 276
+        },
+        {
+          "ms": 17.732,
+          "seq": 332
+        }
+      ],
+      "headroom_ms": 0,
+      "worst_ms": 17.732
+    },
+    {
+      "events": 1,
+      "gap_ms": 8.024,
+      "gaps": [
+        {
+          "ms": 8.024,
+          "seq": 332
+        }
+      ],
+      "headroom_ms": 30,
+      "worst_ms": 8.024
+    },
+    {
+      "events": 0,
+      "gap_ms": 0,
+      "gaps": [],
+      "headroom_ms": 60,
+      "worst_ms": 0
+    },
+    {
+      "events": 0,
+      "gap_ms": 0,
+      "gaps": [],
+      "headroom_ms": 100,
+      "worst_ms": 0
+    },
+    {
+      "events": 0,
+      "gap_ms": 0,
+      "gaps": [],
+      "headroom_ms": 160,
+      "worst_ms": 0
+    },
+    {
+      "events": 0,
+      "gap_ms": 0,
+      "gaps": [],
+      "headroom_ms": 200,
+      "worst_ms": 0
+    }
+  ],
+  "rtt_ms": {
+    "max": 86.12,
+    "p50": 44.769,
+    "p95": 52.291,
+    "p99": 63.82
+  },
+  "seconds": 60,
+  "send_lateness_ms": {
+    "max": 3.689,
+    "p50": -0.171,
+    "p95": 0.706,
+    "p99": 1.071
+  },
+  "tokens_sha256": "daebce5e282b2398316175892505cf84b57670e0e16d027f17acfc317d8e0575",
+  "turns": [
+    {
+      "at": 15866.667,
+      "bytes": 65855374,
+      "capture_ms": 7.712966,
+      "cut": 119,
+      "error": "",
+      "from": "GPU-ffef7d9f-cb42-7a7f-7f6d-db4b7e879e97",
+      "interval_ms": 134.106,
+      "max_interval_during_move_ms": 142.953,
+      "phase": "committed",
+      "prepare_ms": 54.889366,
+      "relay_ms": 1201.896107,
+      "replayed": 19,
+      "restore_ms": 585.14346,
+      "retired": true,
+      "rms_db": [
+        -36.919,
+        -19.332
+      ],
+      "seq": 119,
+      "sha256": "e316b0a9e816a5bddfed154e704753b0285412d9aac92fb7418eabb67b554816",
+      "snapshot": 100,
+      "to": "GPU-ca77ec9f-1dc1-6bc0-ee75-b3d687efad26",
+      "total_ms": 2840.171969,
+      "trial_wait_ms": 0.00013
+    },
+    {
+      "at": 26666.667,
+      "bytes": 71163930,
+      "capture_ms": 9.139448,
+      "cut": 200,
+      "error": "",
+      "from": "GPU-ca77ec9f-1dc1-6bc0-ee75-b3d687efad26",
+      "interval_ms": 133.72,
+      "max_interval_during_move_ms": 146.141,
+      "phase": "committed",
+      "prepare_ms": 38.341452,
+      "relay_ms": 1321.816018,
+      "replayed": 19,
+      "restore_ms": 525.86803,
+      "retired": true,
+      "rms_db": [
+        -16.367,
+        -29.208
+      ],
+      "seq": 200,
+      "sha256": "96771f6cec1439eb86f7fcdf39d287773b5d78a4c9a9201647f2a89fc1c455b9",
+      "snapshot": 181,
+      "to": "GPU-ffef7d9f-cb42-7a7f-7f6d-db4b7e879e97",
+      "total_ms": 2706.376837,
+      "trial_wait_ms": 0.04437
+    },
+    {
+      "at": 39333.333,
+      "bytes": 77127924,
+      "capture_ms": 8.901018,
+      "cut": 295,
+      "error": "",
+      "from": "GPU-ffef7d9f-cb42-7a7f-7f6d-db4b7e879e97",
+      "interval_ms": 140.194,
+      "max_interval_during_move_ms": 152.908,
+      "phase": "committed",
+      "prepare_ms": 38.750962,
+      "relay_ms": 1630.057005,
+      "replayed": 23,
+      "restore_ms": 556.473204,
+      "retired": true,
+      "rms_db": [
+        -24.36,
+        -20.05
+      ],
+      "seq": 295,
+      "sha256": "2a97e75ee318a91d57da019424722497facf52a38225a291b83d73259022d146",
+      "snapshot": 272,
+      "to": "GPU-ca77ec9f-1dc1-6bc0-ee75-b3d687efad26",
+      "total_ms": 3239.651226,
+      "trial_wait_ms": 0.766107
+    }
+  ]
+}

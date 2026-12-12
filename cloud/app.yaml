@@ -1,0 +1,17 @@
+steps:
+  - name: gcr.io/cloud-builders/docker
+    entrypoint: bash
+    args:
+      - -ceu
+      - |
+        for component in worker router; do
+          docker build -t "${_REGISTRY}/$$component:${_TAG}" --target "$$component" \
+            --build-arg GPU_RUNTIME="${_REGISTRY}/${_RUNTIME}" --build-arg GGML_IMAGE="${_REGISTRY}/${_GGML_TAG}" -f cloud/Dockerfile .
+        done
+images:
+  - '${_REGISTRY}/worker:${_TAG}'
+  - '${_REGISTRY}/router:${_TAG}'
+options:
+  machineType: E2_HIGHCPU_8
+  logging: CLOUD_LOGGING_ONLY
+timeout: 1200s

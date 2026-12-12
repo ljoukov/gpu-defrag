@@ -1,0 +1,16 @@
+# Prebuild CUDA once. Only the libraries and headers leave this stage.
+FROM nvidia/cuda:12.8.1-devel-ubuntu24.04 AS cuda
+RUN apt-get update && DEBIAN_FRONTEND=noninteractive apt-get install -y --no-install-recommends \
+    build-essential ninja-build cmake ca-certificates curl
+COPY scripts/fetch-dependency.sh /tmp/fetch
+RUN /tmp/fetch ggml /ggml
+ARG ARCH=89-real
+RUN cmake -S /ggml -B /build -G Ninja -DCMAKE_BUILD_TYPE=Release -DCMAKE_INSTALL_PREFIX=/opt/ggml \
+    -DCMAKE_INSTALL_LIBDIR=lib -DGGML_CUDA=ON -DGGML_NATIVE=OFF -DGGML_OPENMP=OFF \
+    -DCMAKE_CUDA_ARCHITECTURES="${ARCH}" -DGGML_CUDA_NCCL=OFF -DGGML_CUDA_FA=OFF -DGGML_CUDA_NO_VMM=ON \
+    -DGGML_BUILD_TESTS=OFF -DGGML_BUILD_EXAMPLES=OFF -DBUILD_SHARED_LIBS=ON -DGGML_CCACHE=OFF && \
+    cmake --build /build -j 3 && cmake --install /build && \
+    cp /ggml/LICENSE /opt/ggml/LICENSE && \
+    for lib in libcudart.so.12 libcublas.so.12 libcublasLt.so.12; do cp -L /usr/local/cuda/lib64/$lib /opt/ggml/lib/; done
+FROM scratch
+COPY --from=cuda /opt/ggml /opt/ggml

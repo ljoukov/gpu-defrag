@@ -1,0 +1,16 @@
+steps:
+  - name: gcr.io/google.com/cloudsdktool/google-cloud-cli:slim
+    entrypoint: bash
+    args:
+      - -ceu
+      - |
+        gcloud storage cp "${_BUCKET}/models/haru-q8.gguf" /workspace/haru.gguf
+        echo 'c372a527e63ca4251429a48863535b8bca03ebd6f414bbf31f28a9d175349934  haru.gguf' | sha256sum -c -
+        chmod 644 haru.gguf
+  - name: gcr.io/cloud-builders/docker
+    args: [build, -f, cloud/Dockerfile.runtime, --build-arg, 'GGML_IMAGE=${_REGISTRY}/${_GGML_TAG}', -t, '${_REGISTRY}/${_RUNTIME}', .]
+images: ['${_REGISTRY}/${_RUNTIME}']
+options:
+  machineType: E2_HIGHCPU_8
+  logging: CLOUD_LOGGING_ONLY
+timeout: 1200s

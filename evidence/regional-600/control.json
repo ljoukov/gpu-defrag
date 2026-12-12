@@ -1,0 +1,121 @@
+{
+  "actions": [],
+  "began": "2026-12-12T15:37:13.112Z",
+  "compute_ms": {
+    "max": 57.717,
+    "p50": 38.077,
+    "p95": 39.31,
+    "p99": 40.398
+  },
+  "ended": true,
+  "frames": 4500,
+  "greeting": {
+    "codec": "pcm",
+    "device": "NVIDIA L4",
+    "event": "ready",
+    "id": "b53ba3dd78ec492aabdadd89859d5154",
+    "model": "haru4/q8/1b4b06c/state2/en1/c372a527e63ca4251429a48863535b8bca03ebd6f414bbf31f28a9d175349934",
+    "node": "a",
+    "reference": false,
+    "sample_rate": 24000,
+    "samples": 3200,
+    "seed": "7",
+    "setup_ms": 446.758203,
+    "uuid": "GPU-42dfd4cf-7c72-d33c-a9bf-43fdca82aa38"
+  },
+  "input_sha256": "4431f46b85e998d3df832c3309814ef8a5deb35e9395d4620fda90fd2dd4708c",
+  "interarrival_ms": {
+    "max": 166.357,
+    "p50": 133.354,
+    "p95": 135.981,
+    "p99": 140.012
+  },
+  "mode": "paced",
+  "pcm_sha256": "ddb605b05028d254302150d51d74ab89bb50c4bd583ed72147400e5d359e2e75",
+  "playout": [
+    {
+      "events": 4,
+      "gap_ms": 32.109,
+      "gaps": [
+        {
+          "ms": 1.051,
+          "seq": 6
+        },
+        {
+          "ms": 8.434,
+          "seq": 20
+        },
+        {
+          "ms": 21.566,
+          "seq": 490
+        },
+        {
+          "ms": 1.057,
+          "seq": 2212
+        }
+      ],
+      "headroom_ms": 0,
+      "worst_ms": 21.566
+    },
+    {
+      "events": 2,
+      "gap_ms": 2.109,
+      "gaps": [
+        {
+          "ms": 1.052,
+          "seq": 490
+        },
+        {
+          "ms": 1.057,
+          "seq": 2212
+        }
+      ],
+      "headroom_ms": 30,
+      "worst_ms": 1.057
+    },
+    {
+      "events": 0,
+      "gap_ms": 0,
+      "gaps": [],
+      "headroom_ms": 60,
+      "worst_ms": 0
+    },
+    {
+      "events": 0,
+      "gap_ms": 0,
+      "gaps": [],
+      "headroom_ms": 100,
+      "worst_ms": 0
+    },
+    {
+      "events": 0,
+      "gap_ms": 0,
+      "gaps": [],
+      "headroom_ms": 160,
+      "worst_ms": 0
+    },
+    {
+      "events": 0,
+      "gap_ms": 0,
+      "gaps": [],
+      "headroom_ms": 200,
+      "worst_ms": 0
+    }
+  ],
+  "raw_frames_sha256": "0c4a78b10cd8580b15a12b44f900ec9fa94ab8ad40274e7e931848686a13b519",
+  "rtt_ms": {
+    "max": 78.165,
+    "p50": 44.61,
+    "p95": 47.363,
+    "p99": 51.355
+  },
+  "seconds": 600,
+  "send_lateness_ms": {
+    "max": 11.233,
+    "p50": -0.228,
+    "p95": 0.602,
+    "p99": 0.958
+  },
+  "tokens_sha256": "40fc19a241b42336092ecff647869366c1f83b63eb53316e1af149b438f8ea90",
+  "turns": []
+}

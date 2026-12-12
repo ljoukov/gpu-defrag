@@ -1,0 +1,13 @@
+steps:
+  - name: gcr.io/google.com/cloudsdktool/google-cloud-cli:slim
+    entrypoint: bash
+    args:
+      - -ceu
+      - |
+        curl --fail --location --silent --show-error --retry 4 --retry-all-errors \
+          -o /tmp/haru.gguf https://huggingface.co/sakasegawa/Haru-4B-GGUF/resolve/fc026182f7bbfaa0400b2d44358a5e9e327b957f/Haru-4B-Q8_0.gguf
+        echo 'c372a527e63ca4251429a48863535b8bca03ebd6f414bbf31f28a9d175349934  /tmp/haru.gguf' | sha256sum -c -
+        gcloud storage cp --if-generation-match=0 /tmp/haru.gguf "${_BUCKET}/models/haru-q8.gguf"
+options:
+  logging: CLOUD_LOGGING_ONLY
+timeout: 1200s

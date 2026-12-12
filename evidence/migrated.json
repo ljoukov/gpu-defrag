@@ -1,0 +1,249 @@
+{
+  "began": "2026-12-12T14:55:23.652Z",
+  "actions": [
+    {
+      "command": "move",
+      "frame": 98,
+      "ms": 13066.984,
+      "via": "socket"
+    },
+    {
+      "command": "move",
+      "frame": 180,
+      "ms": 24000.409,
+      "via": "socket"
+    },
+    {
+      "command": "drain",
+      "node": "a",
+      "frame": 270,
+      "ms": 36001.037,
+      "via": "http",
+      "ack_ms": 36057.891
+    }
+  ],
+  "ended": true,
+  "mode": "paced",
+  "greeting": {
+    "event": "ready",
+    "id": "ac55b54febbbcd0e1bbbbccdd44f39ea",
+    "node": "a",
+    "model": "haru4/q8/1b4b06c/state1/en1/c372a527e63ca4251429a48863535b8bca03ebd6f414bbf31f28a9d175349934",
+    "device": "NVIDIA L4",
+    "uuid": "GPU-86abe63a-f197-b743-c6e7-4711adc6da0c",
+    "setup_ms": 400.947722,
+    "sample_rate": 24000,
+    "samples": 3200,
+    "seed": "7"
+  },
+  "frames": 450,
+  "seconds": 60,
+  "input_sha256": "0b5e0fab3c13ff48c1b92643969fbd2038bbb746715fc89a2f23b663c4861d2e",
+  "pcm_sha256": "4eeb273c2d57b21402de2dde219ba6ae847dddb8de8e286324fa814a4f773e9f",
+  "tokens_sha256": "daebce5e282b2398316175892505cf84b57670e0e16d027f17acfc317d8e0575",
+  "text": "Hello.  Oh,  oh, that's a  good question.  That's a great question.  Okay, I'm gonna start with a easy one.  I would go to  Japan.  Yeah, when I get there,  I'd like to visit the beautiful country.  I like Japan because it's got a lot of beautiful things. It's got like a delicious food, it's got delicious things like sushi,  and it's got beautiful beaches.  It's also got the food that I like to eat like ramen and noodles and things like that, and I also like Japanese people. They're so sweet.  Well,  to make a Japanese dish, you need some ingredients.  You can use rice and soy sauce and vegetables.",
+  "rtt_ms": {
+    "p50": 66.34,
+    "p95": 142.524,
+    "p99": 154.531,
+    "max": 173.263
+  },
+  "compute_ms": {
+    "p50": 37.564,
+    "p95": 38.596,
+    "p99": 39.419,
+    "max": 51.502
+  },
+  "interarrival_ms": {
+    "p50": 134.847,
+    "p95": 211.224,
+    "p99": 227.055,
+    "max": 248.731
+  },
+  "send_lateness_ms": {
+    "p50": 0.581,
+    "p95": 1.414,
+    "p99": 1.687,
+    "max": 2.367
+  },
+  "playout": [
+    {
+      "headroom_ms": 0,
+      "gap_ms": 116.965,
+      "events": 3,
+      "worst_ms": 82.116,
+      "gaps": [
+        {
+          "seq": 1,
+          "ms": 82.116
+        },
+        {
+          "seq": 3,
+          "ms": 20.473
+        },
+        {
+          "seq": 168,
+          "ms": 14.376
+        }
+      ]
+    },
+    {
+      "headroom_ms": 30,
+      "gap_ms": 86.965,
+      "events": 3,
+      "worst_ms": 52.116,
+      "gaps": [
+        {
+          "seq": 1,
+          "ms": 52.116
+        },
+        {
+          "seq": 3,
+          "ms": 20.473
+        },
+        {
+          "seq": 168,
+          "ms": 14.376
+        }
+      ]
+    },
+    {
+      "headroom_ms": 60,
+      "gap_ms": 56.965,
+      "events": 3,
+      "worst_ms": 22.116,
+      "gaps": [
+        {
+          "seq": 1,
+          "ms": 22.116
+        },
+        {
+          "seq": 3,
+          "ms": 20.473
+        },
+        {
+          "seq": 168,
+          "ms": 14.376
+        }
+      ]
+    },
+    {
+      "headroom_ms": 100,
+      "gap_ms": 16.965,
+      "events": 2,
+      "worst_ms": 14.376,
+      "gaps": [
+        {
+          "seq": 3,
+          "ms": 2.589
+        },
+        {
+          "seq": 168,
+          "ms": 14.376
+        }
+      ]
+    },
+    {
+      "headroom_ms": 160,
+      "gap_ms": 0,
+      "events": 0,
+      "worst_ms": 0,
+      "gaps": []
+    },
+    {
+      "headroom_ms": 200,
+      "gap_ms": 0,
+      "events": 0,
+      "worst_ms": 0,
+      "gaps": []
+    }
+  ],
+  "turns": [
+    {
+      "seq": 121,
+      "at": 16133.333,
+      "phase": "committed",
+      "error": "",
+      "from": "GPU-86abe63a-f197-b743-c6e7-4711adc6da0c",
+      "to": "GPU-4b85ca4e-0ae9-b1e2-77dd-bfe430cd5ef0",
+      "snapshot": 100,
+      "replayed": 21,
+      "cut": 121,
+      "bytes": 65855374,
+      "prepare_ms": 59.125488,
+      "capture_ms": 63.90013,
+      "relay_ms": 1387.765562,
+      "trial_wait_ms": 0.00028,
+      "restore_ms": 542.007039,
+      "total_ms": 3042.027774,
+      "sha256": "e316b0a9e816a5bddfed154e704753b0285412d9aac92fb7418eabb67b554816",
+      "retired": true,
+      "interval_ms": 226.8,
+      "rms_db": [
+        -17.177,
+        -31.447
+      ],
+      "max_interval_during_move_ms": 226.8
+    },
+    {
+      "seq": 202,
+      "at": 26933.333,
+      "phase": "committed",
+      "error": "",
+      "from": "GPU-4b85ca4e-0ae9-b1e2-77dd-bfe430cd5ef0",
+      "to": "GPU-86abe63a-f197-b743-c6e7-4711adc6da0c",
+      "snapshot": 181,
+      "replayed": 21,
+      "cut": 202,
+      "bytes": 71163930,
+      "prepare_ms": 38.631905,
+      "capture_ms": 67.405475,
+      "relay_ms": 1423.209308,
+      "trial_wait_ms": 0.000238,
+      "restore_ms": 524.891104,
+      "total_ms": 3006.866159,
+      "sha256": "96771f6cec1439eb86f7fcdf39d287773b5d78a4c9a9201647f2a89fc1c455b9",
+      "retired": true,
+      "interval_ms": 166.276,
+      "rms_db": [
+        -33.735,
+        -34.731
+      ],
+      "max_interval_during_move_ms": 210.84
+    },
+    {
+      "seq": 298,
+      "at": 39733.333,
+      "phase": "committed",
+      "error": "",
+      "from": "GPU-86abe63a-f197-b743-c6e7-4711adc6da0c",
+      "to": "GPU-4b85ca4e-0ae9-b1e2-77dd-bfe430cd5ef0",
+      "snapshot": 273,
+      "replayed": 25,
+      "cut": 298,
+      "bytes": 77193464,
+      "prepare_ms": 43.07053,
+      "capture_ms": 76.73067,
+      "relay_ms": 1775.546869,
+      "trial_wait_ms": 0.000278,
+      "restore_ms": 554.934568,
+      "total_ms": 3566.841086,
+      "sha256": "120d6904fbfdf0642112b4fdeb1e801f80cceb8dae1f0184b6657836b31a87ca",
+      "retired": true,
+      "interval_ms": 123.261,
+      "rms_db": [
+        -19.075,
+        -19.547
+      ],
+      "max_interval_during_move_ms": 202.256
+    }
+  ],
+  "comparison": {
+    "control_pcm_sha256": "4eeb273c2d57b21402de2dde219ba6ae847dddb8de8e286324fa814a4f773e9f",
+    "control_tokens_sha256": "daebce5e282b2398316175892505cf84b57670e0e16d027f17acfc317d8e0575",
+    "mismatched_pcm": 0,
+    "mismatched_tokens": 0,
+    "control_id": "b7aa646f975e75d3586f0d94e056c5d2",
+    "first_pcm_difference": -1
+  }
+}

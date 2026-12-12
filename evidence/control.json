@@ -1,0 +1,149 @@
+{
+  "began": "2026-12-12T14:54:21.737Z",
+  "actions": [],
+  "ended": true,
+  "mode": "paced",
+  "greeting": {
+    "event": "ready",
+    "id": "b7aa646f975e75d3586f0d94e056c5d2",
+    "node": "a",
+    "model": "haru4/q8/1b4b06c/state1/en1/c372a527e63ca4251429a48863535b8bca03ebd6f414bbf31f28a9d175349934",
+    "device": "NVIDIA L4",
+    "uuid": "GPU-86abe63a-f197-b743-c6e7-4711adc6da0c",
+    "setup_ms": 491.58391,
+    "sample_rate": 24000,
+    "samples": 3200,
+    "seed": "7"
+  },
+  "frames": 450,
+  "seconds": 60,
+  "input_sha256": "0b5e0fab3c13ff48c1b92643969fbd2038bbb746715fc89a2f23b663c4861d2e",
+  "pcm_sha256": "4eeb273c2d57b21402de2dde219ba6ae847dddb8de8e286324fa814a4f773e9f",
+  "tokens_sha256": "daebce5e282b2398316175892505cf84b57670e0e16d027f17acfc317d8e0575",
+  "text": "Hello.  Oh,  oh, that's a  good question.  That's a great question.  Okay, I'm gonna start with a easy one.  I would go to  Japan.  Yeah, when I get there,  I'd like to visit the beautiful country.  I like Japan because it's got a lot of beautiful things. It's got like a delicious food, it's got delicious things like sushi,  and it's got beautiful beaches.  It's also got the food that I like to eat like ramen and noodles and things like that, and I also like Japanese people. They're so sweet.  Well,  to make a Japanese dish, you need some ingredients.  You can use rice and soy sauce and vegetables.",
+  "rtt_ms": {
+    "p50": 63.296,
+    "p95": 137.159,
+    "p99": 157.551,
+    "max": 186.226
+  },
+  "compute_ms": {
+    "p50": 37.89,
+    "p95": 38.814,
+    "p99": 39.413,
+    "max": 51.305
+  },
+  "interarrival_ms": {
+    "p50": 134.034,
+    "p95": 207.727,
+    "p99": 226.086,
+    "max": 264.865
+  },
+  "send_lateness_ms": {
+    "p50": 0.755,
+    "p95": 1.908,
+    "p99": 2.334,
+    "max": 4.413
+  },
+  "playout": [
+    {
+      "headroom_ms": 0,
+      "gap_ms": 129.368,
+      "events": 7,
+      "worst_ms": 94.283,
+      "gaps": [
+        {
+          "seq": 1,
+          "ms": 0.758
+        },
+        {
+          "seq": 3,
+          "ms": 0.363
+        },
+        {
+          "seq": 4,
+          "ms": 18.235
+        },
+        {
+          "seq": 8,
+          "ms": 0.726
+        },
+        {
+          "seq": 62,
+          "ms": 3.687
+        },
+        {
+          "seq": 67,
+          "ms": 94.283
+        },
+        {
+          "seq": 81,
+          "ms": 11.316
+        }
+      ]
+    },
+    {
+      "headroom_ms": 30,
+      "gap_ms": 99.368,
+      "events": 2,
+      "worst_ms": 88.052,
+      "gaps": [
+        {
+          "seq": 67,
+          "ms": 88.052
+        },
+        {
+          "seq": 81,
+          "ms": 11.316
+        }
+      ]
+    },
+    {
+      "headroom_ms": 60,
+      "gap_ms": 69.368,
+      "events": 2,
+      "worst_ms": 58.052,
+      "gaps": [
+        {
+          "seq": 67,
+          "ms": 58.052
+        },
+        {
+          "seq": 81,
+          "ms": 11.316
+        }
+      ]
+    },
+    {
+      "headroom_ms": 100,
+      "gap_ms": 29.368,
+      "events": 2,
+      "worst_ms": 18.052,
+      "gaps": [
+        {
+          "seq": 67,
+          "ms": 18.052
+        },
+        {
+          "seq": 81,
+          "ms": 11.316
+        }
+      ]
+    },
+    {
+      "headroom_ms": 160,
+      "gap_ms": 0,
+      "events": 0,
+      "worst_ms": 0,
+      "gaps": []
+    },
+    {
+      "headroom_ms": 200,
+      "gap_ms": 0,
+      "events": 0,
+      "worst_ms": 0,
+      "gaps": []
+    }
+  ],
+  "turns": []
+}

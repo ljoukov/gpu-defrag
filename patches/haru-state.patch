@@ -1,0 +1,141 @@
+--- a/src/families/haru/dialogue.h
++++ b/src/families/haru/dialogue.h
+@@ -34,6 +34,7 @@
+ 
+ /** Draws from a 64-bit Mersenne Twister of a seed: normals by Box and Muller's transform of uniform(), tokens by pick(). */
+ class SeededRandomness : public Randomness {
++    friend struct Migration;
+ public:
+     explicit SeededRandomness(uint64_t seed) : rng_(seed) {}
+     void normal(float * out, size_t n) override;
+@@ -102,12 +103,15 @@
+  * stream carry over from frame to frame.
+  */
+ class Dialogue {
++    friend struct Migration;
+ public:
+     /**
+      * A conversation of the model file `m`, which outlives it, its tensors on `backend`; where the CPU holds the experts
+      * of some layers, `cpu` is the CPU's backend, which outlives it and computes them.
+      */
+-    Dialogue(const ModelFile & m, ggml_backend_t backend, ggml_backend_t cpu = nullptr);
++    Dialogue(const ModelFile & m, ggml_backend_t backend, ggml_backend_t cpu = nullptr,
++             std::shared_ptr<const Qwen2Tokenizer> tokenizer = {});
++    static std::shared_ptr<const Qwen2Tokenizer> load_tokenizer(const ModelFile & m);
+     ~Dialogue();
+     Dialogue(const Dialogue &) = delete;
+     Dialogue & operator=(const Dialogue &) = delete;
+@@ -154,7 +158,7 @@
+ 
+     const ModelFile & m_;
+     ggml_backend_t backend_;
+-    std::unique_ptr<Qwen2Tokenizer> tokenizer_;
++    std::shared_ptr<const Qwen2Tokenizer> tokenizer_;
+     AddedVocabulary added_;
+     Codec codec_;
+     Head head_;
+--- a/src/families/haru/dialogue.cpp
++++ b/src/families/haru/dialogue.cpp
+@@ -70,8 +70,14 @@
+     return keys_values + states + kComputeBytes;
+ }
+ 
+-Dialogue::Dialogue(const ModelFile & m, ggml_backend_t backend, ggml_backend_t cpu)
+-    : m_(m), backend_(backend), tokenizer_(file_tokenizer(m)), added_(m, "haru.tokenizer"), codec_(m, backend), head_(m, backend),
++std::shared_ptr<const Qwen2Tokenizer> Dialogue::load_tokenizer(const ModelFile & m) {
++    return file_tokenizer(m);
++}
++
++Dialogue::Dialogue(const ModelFile & m, ggml_backend_t backend, ggml_backend_t cpu,
++                   std::shared_ptr<const Qwen2Tokenizer> tokenizer)
++    : m_(m), backend_(backend), tokenizer_(tokenizer ? tokenizer : load_tokenizer(m)),
++      added_(m, "haru.tokenizer"), codec_(m, backend), head_(m, backend),
+       decoder_(m, "haru.text.", backend, 0, -1, cpu) {
+     ids_ = file_text_ids(m);
+     dry_config_ = file_dry(m);
+--- a/src/families/haru/detokenizer.h
++++ b/src/families/haru/detokenizer.h
+@@ -14,6 +14,7 @@
+  * last token, the text of the tokens held so far decoded together.
+  */
+ class StreamDetokenizer {
++    friend struct Migration;
+ public:
+     StreamDetokenizer(const Qwen2Tokenizer & tokenizer, std::vector<int32_t> silent);
+ 
+--- a/src/families/haru/sampler.h
++++ b/src/families/haru/sampler.h
+@@ -53,6 +53,7 @@
+  * base^(length - allowed_length)) of the longest such sequence, in double.
+  */
+ class Dry {
++    friend struct Migration;
+ public:
+     Dry(const DryConfig & config, std::vector<int32_t> exempt);
+ 
+--- a/src/families/haru/codec.h
++++ b/src/families/haru/codec.h
+@@ -55,6 +55,8 @@
+     /** Sets the decoder's state to zeros. */
+     void reset_decoder();
+ 
++    std::vector<ggml_tensor *> migration_state() const;
++
+ private:
+     struct States;
+     struct Net;
+--- a/src/families/haru/codec.cpp
++++ b/src/families/haru/codec.cpp
+@@ -199,6 +199,13 @@
+     delete decoder_state_;
+ }
+ 
++std::vector<ggml_tensor *> Codec::migration_state() const {
++    auto tensors = encoder_state_->tensors;
++    const auto & tail = decoder_state_->tensors;
++    tensors.insert(tensors.end(), tail.begin(), tail.end());
++    return tensors;
++}
++
+ void Codec::reset_encoder() { ggml_backend_buffer_clear(encoder_state_->buffer, 0); }
+ 
+ void Codec::reset_decoder() { ggml_backend_buffer_clear(decoder_state_->buffer, 0); }
+--- a/src/common/qwen35-decoder.h
++++ b/src/common/qwen35-decoder.h
+@@ -88,6 +88,9 @@
+     /** Counts `n` rows run by a caller's graph of build_rows(). */
+     void advance(int64_t n);
+ 
++    void migration_state(std::vector<ggml_tensor *> & recurrent, std::vector<ggml_tensor *> & keys,
++                         std::vector<ggml_tensor *> & values) const;
++
+     /**
+      * Computes `g`, a caller's graph of build_rows() or of the model's device alone: through the scheduler where the CPU
+      * holds some of the layers' tensors, else on the model's device with allocator().
+--- a/src/common/keys-values.h
++++ b/src/common/keys-values.h
+@@ -11,6 +11,7 @@
+  * kv heads], and its values transposed, [rows, head_dim, kv heads], so that each is a matrix product's first operand.
+  */
+ class KeysValues {
++    friend class Qwen35Decoder;
+ public:
+     KeysValues(ggml_backend_t backend, int layers, int head_dim, int kv_heads, int64_t rows);
+     ~KeysValues();
+--- a/src/common/qwen35-decoder.cpp
++++ b/src/common/qwen35-decoder.cpp
+@@ -320,6 +320,14 @@
+     return x;
+ }
+ 
++void Qwen35Decoder::migration_state(std::vector<ggml_tensor *> & recurrent, std::vector<ggml_tensor *> & keys,
++                                    std::vector<ggml_tensor *> & values) const {
++    recurrent = states_->delta;
++    recurrent.insert(recurrent.end(), states_->conv.begin(), states_->conv.end());
++    keys = keys_values_->k_;
++    values = keys_values_->v_;
++}
++
+ void Qwen35Decoder::advance(int64_t n) {
+     if (n_past_ + n > capacity_) throw std::invalid_argument("the text model's rows outgrow the sequence it was started for");
+     n_past_ += n;

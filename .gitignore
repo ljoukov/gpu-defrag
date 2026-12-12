@@ -1,0 +1,15 @@
+.work/
+build*/
+.DS_Store
+.cache/
+.env
+*.pem
+*.gguf
+*.dfv
+*.pcm
+*.mp3
+*.onnx
+__pycache__/
+*.local
+compile_commands.json
+node_modules/

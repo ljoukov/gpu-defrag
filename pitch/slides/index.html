@@ -1,0 +1,210 @@
+<!doctype html>
+<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>GPU Defrag — Pitch</title>
+<link rel="icon" href="../brand.svg"><link rel="preload" href="/web/type.woff2" as="font" type="font/woff2" crossorigin>
+<link rel="stylesheet" href="../theme.css"><link rel="stylesheet" href="deck.css">
+<link rel="stylesheet" href="../world.css">
+<script type="importmap">{"imports":{"three":"/three.module.min.js"}}</script>
+
+<script defer src="../visuals.js"></script><script defer src="deck.js"></script><script type="module" src="../world.mjs"></script></head>
+<body>
+<svg width="0" height="0" aria-hidden="true" class="icons"><defs>
+<symbol id="next" viewBox="0 0 24 24"><path d="M4 12h16m-7-7 7 7-7 7"/></symbol>
+<symbol id="out" viewBox="0 0 24 24"><path d="M5 19 19 5M7 5h12v12"/></symbol>
+<symbol id="zoom" viewBox="0 0 24 24"><path d="M8 4H4v4m12-4h4v4M4 16v4h4m12-4v4h-4"/></symbol>
+<symbol id="grid" viewBox="0 0 24 24"><rect x="4" y="4" width="6" height="6" rx="1"/><rect x="14" y="4" width="6" height="6" rx="1"/><rect x="4" y="14" width="6" height="6" rx="1"/><rect x="14" y="14" width="6" height="6" rx="1"/></symbol>
+</defs></svg>
+<header><span class="brand"><img src="../brand.svg" alt="">GPU Defrag</span>
+<div class="tools">
+<button id="show" title="Slide overview (O)" aria-label="Slide overview"><svg class="symbol"><use href="#grid"/></svg></button>
+<button id="expand" title="Full screen (F)" aria-label="Full screen"><svg class="symbol"><use href="#zoom"/></svg></button></div></header>
+<main aria-label="Presentation">
+<section data-title="The inference OS" class="cover split" data-bg="#fff6f8">
+  <div><div class="kicker">Serverless GPU infrastructure</div>
+  <h1>An operating<br>system for<br><em>GPU jobs.</em></h1>
+  </div>
+  <div class="hero" data-world="cover" data-art="hero"></div>
+</section>
+<section hidden data-title="The cost of eviction" class="split eviction" data-bg="#fff0f6">
+  <div><div class="kicker">The customer problem</div>
+  <h2>A batch job can retry.<br><em>A caller can’t.</em></h2>
+  <p>Operators can reclaim spare GPUs by stopping low-priority jobs. For a voice service, that leaves the customer to reconnect callers and rebuild each conversation.</p>
+  <div class="cite"><span data-ref="eviction">How Alibaba reclaims GPUs · OSDI 2026</span></div></div>
+  <div class="eviction-graphic">
+    <div class="interrupt"><strong>Preemptible capacity</strong><div class="audio-ribbon" aria-label="An interrupted voice session"><span>GPU A</span><b>Stopped</b><span>Restart</span></div>
+    <p>Reclaim the GPU and the live session stops.</p></div>
+    <div><strong>With GPU Defrag</strong><div class="audio-ribbon" aria-label="A session moved from GPU A to GPU B"><span>GPU A</span><span>GPU B</span></div>
+    <p>With notice, we move the session before releasing the GPU. The caller stays connected.</p></div>
+  </div>
+</section>
+<section hidden data-title="The application layer" class="application split" data-bg="#efeaff">
+  <div><div class="kicker">The product · Serverless inference</div>
+    <h2>The app keeps its session. <em>We change the GPU.</em></h2>
+    <p>An operating system can move a running program between CPU cores. We give inference jobs the same freedom on GPUs. The voice app keeps streaming audio to one address while we move its conversation.</p>
+  </div>
+  <div class="layers">
+    <div class="app-layer"><b>Voice application</b><span>Audio in ↔ audio out</span></div>
+    <div class="ports" aria-hidden="true"><span></span></div>
+    <div class="os-layer"><b>GPU Defrag</b><span>Schedule · Move · Verify</span></div>
+    <div class="api"><span>start</span><span>step</span><span>save</span><span>restore</span></div>
+    <div data-world="pipeline"><div class="fallback">GPU A &nbsp; ⟶ &nbsp; GPU B</div></div>
+    <div class="layers-note">A model adapter exposes four operations. The runtime uses them to pause at a frame boundary and resume on another GPU.</div>
+  </div>
+</section>
+<section hidden data-title="Play the handoff" class="playable" data-bg="#fff6e7" id="movie">
+  <div class="kicker">First migration · Recorded frame trace</div>
+  <h2>One connection. <em>Two GPUs.</em></h2>
+  <div class="scene-layout">
+    <div class="theatre" data-phase="0" id="theatre">
+      <div class="client-bar"><i></i><b>Voice app</b><span id="appCall">Call ee0616</span><span>Connected</span></div>
+      <div class="socket"><i aria-hidden="true"></i><span>One WebSocket</span><i aria-hidden="true"></i></div>
+      <div class="control-plane">
+        <b>CPU router</b><span id="publisher">Publishing A · Frame 60</span>
+        <div id="frameStrip" aria-label="Published audio frames, in order"></div>
+      </div>
+      <div class="branch"><i></i><i></i></div>
+      <div class="workers"><div><b>GPU A</b><span id="leftWorker">Serving</span></div><div><b>GPU B</b><span id="rightWorker">Standby</span></div></div>
+    </div>
+    <div class="storyboard">
+      <div class="playback"><button id="play" class="btn" title="Play or pause (P)"><svg class="action-icon" viewBox="0 0 24 24"><path d="M7 4 20 12 7 20Z"/></svg><span>Play handoff</span></button>
+        <output id="position">08.0 s</output>
+      </div>
+      <input type="range" value="60" min="60" max="157" aria-label="Seek to call frame" id="scrub">
+      <div class="markers" aria-label="Jump to a phase">
+        <button data-frame="60">Serve</button><button data-frame="75">Copy</button><button data-frame="116">Replay</button><button data-frame="134">Switch</button>
+      </div>
+      <div class="narration"><h3 id="sceneTitle">A handles the call.</h3><p id="sceneText">The app sends audio to one address. The router delivers GPU A’s replies over the same connection.</p></div>
+    </div>
+  </div>
+</section>
+<section hidden data-title="Inside the runtime" class="split topology" data-bg="#edf4ff">
+  <div>
+    <div class="kicker">What we built · C++20</div>
+    <h2>The router owns <em>the call.</em></h2>
+    <p>Our scheduler reserves the next GPU. The router keeps the caller connected, records new inputs and publishes just one answer per frame.</p>
+    <div class="cite">We extended <b>speech.cpp</b> to read and restore Haru’s internal tensors. <b>ggml</b> runs the CUDA kernels.</div>
+  </div>
+  <figure class="system-map" aria-label="The browser has one WebSocket to the CPU router through a local authentication bridge. The router sends input to GPU A, relays its snapshot to GPU B and checks B before switching.">
+    <div class="browser-node">
+      <svg viewBox="0 0 70 40" aria-hidden="true"><g fill="none" stroke="currentColor" stroke-width="5" stroke-linecap="round"><path d="M4 17v6m10-13v20M24 4v32m10-24v16m10-21v26m10-20v14m10-9v4"/></g></svg>
+      <b>Browser</b><span>24 kHz audio</span>
+    </div>
+    <div class="socket"><span>One WebSocket</span></div>
+    <div class="control-plane"><b>CPU router</b><span>Scheduler · Input journal · Output checks</span></div>
+    <div class="fanout"><span>Live frames</span><span>State + replay</span></div>
+    <div class="workers"><div><b>GPU A</b><span>Haru-4B · Serving</span></div><div><b>GPU B</b><span>Haru-4B · Catching up</span></div></div>
+    <figcaption>Two on-demand NVIDIA L4 workers on Google Cloud Run</figcaption>
+  </figure>
+</section>
+<section hidden data-title="Inside the checkpoint" class="split checkpoint" data-bg="#ffe9f2">
+  <div><div class="kicker">The first handoff · Haru-4B</div>
+    <h2>Move only what <em>changes.</em></h2>
+    <div class="stat">117.6<span> MB</span></div>
+    <p>The first checkpoint was 1.8% of the 6.62 GB model file. Both GPUs already had the weights.</p>
+    <div class="cite"><span data-ref="trace">Measured checkpoint sizes</span></div>
+  </div>
+  <div class="state-parts">
+    <div class="equation" aria-label="A step maps state and microphone audio to the next state and generated speech.">(<i>S</i><sub>t+1</sub>, y<sub>t</sub>) = F<sub>θ</sub>(<i>S</i><sub>t</sub>, x<sub>t</sub>)</div>
+    <div class="part"><b>Conversation</b><span>Used attention keys and values, recurrent state and convolution buffers.</span></div>
+    <div class="part"><b>Speech</b><span>Encoder and decoder buffers, last audio latent and current token.</span></div>
+    <div class="part"><b>Generation</b><span>Random generator state, sampling history, partial text and next frame number.</span></div>
+    <div class="cite">Each step takes 133 ms of microphone audio <b>x</b> and produces speech <b>y</b>. We copy state <b>S</b> and reuse weights <b>θ</b>.</div>
+  </div>
+</section>
+<section hidden data-title="Reconciling two GPUs" class="runtime technical" data-bg="#fff4db">
+  <div class="kicker">Reconciliation · A → B</div>
+  <h2>Who answers <em>frame 134?</em></h2>
+  <div class="handoff">
+    <div class="series"><b>Router</b><div class="constant">Publish A through frame 133 <span>→</span> publish B from 134</div></div>
+    <div class="series"><b>GPU A</b><div class="first">Snapshot after 74 · Keep serving</div><div class="free">Release A</div></div>
+    <div class="series"><b>GPU B</b><div class="load">Restore state</div><div class="match">Replay 75–133</div><div class="now">Serve from 134</div></div>
+    <div class="switch"><span>Both run frame 134</span></div>
+  </div>
+  <p>B matches the hashes of 59 replies. Both GPUs then process frame 134. If B is eligible, matches A byte for byte and meets the 15 ms extra wait budget, it takes over. Otherwise A keeps serving.</p>
+</section>
+<section hidden data-title="Migration latency" class="latency" data-bg="#e0fcf2">
+  <div class="kicker">Measured in Chrome · One minute · Two L4s</div>
+  <h2>Seconds to move. <em>Audio throughout.</em></h2>
+  <table><thead><tr><th>Switch</th><th>State</th><th>Capture</th><th>Transfer</th><th>Total move</th><th>Extra wait</th></tr></thead>
+   <tbody>
+    <tr><th>A → B</th><td>117.6 MB</td><td>12.8 ms</td><td>5.12 s</td><td>8.23 s</td><td>0.0045 ms</td></tr>
+    <tr><th>B → A</th><td>126.1 MB</td><td>12.7 ms</td><td>5.47 s</td><td>8.59 s</td><td>&lt;0.001 ms</td></tr>
+    <tr><th>A → B</th><td>133.7 MB</td><td>13.5 ms</td><td>5.81 s</td><td>9.00 s</td><td>&lt;0.001 ms</td></tr>
+   </tbody>
+  </table>
+  <p>The source keeps answering during transfer and replay. A 133 ms frame took 38.7 ms of compute at p95, giving the destination room to catch up.</p>
+  <div class="cite"><span data-ref="trace">Browser trace</span> · Total covers preparation through handoff. Extra wait measures how long the router waits for the destination after the source replies.</div>
+</section>
+<section hidden data-title="A measured voice call" class="split result" data-bg="#eeeefe">
+  <div><div class="kicker">Haru-4B · Two NVIDIA L4s</div>
+  <h2>Three handoffs.<br><em>One call.</em></h2>
+  <div class="stat">0<span> ms</span></div>
+  <p>of playback gaps in a one-minute browser test. All 1.44 million audio samples and all tokens matched a single-GPU run.</p>
+  <div class="actions"><a class="btn" href="http://127.0.0.1:7450/?sample" target="_blank" rel="noopener">Open live demo <svg><use href="#out"/></svg></a><span data-ref="trace">View trace</span></div></div>
+  <div><div data-world="site" aria-label="Both NVIDIA L4s in the same Belgium region"></div><div data-art="proof"></div><div class="cite">Google Cloud · Belgium · 240 ms playback buffer</div></div>
+</section>
+<section hidden data-title="The unsafe shortcut" class="split lean" data-bg="#ffe6e6">
+  <div><div class="kicker">Lean · A counterexample</div><h2>Same answer.<br><em>Wrong state.</em></h2>
+  <p>Suppose a model counts frames but says zero until asked for the count. A replacement can pass every replay and the live test while still being one frame behind.</p>
+  <div class="cite"><a class="ref" href="/docs/live-migration.md" target="_blank" rel="noopener">Lean counterexample ↗</a> · Valid for any positive replay length</div></div>
+  <div class="rule">
+    <div class="r-head">Hidden counter</div><div>GPU A</div><div>GPU B</div>
+    <span>Replay five frames</span><b>5</b><b>5</b>
+    <span>A runs one more</span><b>6</b><b>5</b>
+    <span id="trial">Both answer zero</span><b>7</b><b id="bCounter">6</b>
+    <span>Ask for the count</span><b class="blue">7</b><b id="revealed" class="red">6</b>
+    <p id="consequence">If we skipped the frame check, the next answer would change from 7 to 6.</p>
+    <button class="btn" id="correct">Replay the missing frame <svg><use href="#next"/></svg></button>
+  </div>
+</section>
+<section hidden data-title="What Lean proves" class="split theorem" data-bg="#eeeaff">
+  <div><div class="kicker">Lean 4 · Defrag.continuity</div>
+  <h2>Same outputs.<br><em>Same state.</em></h2>
+  <p>In our protocol model, Lean proves that any sequence of handoffs preserves every output in order and the active worker’s state. The proof assumes deterministic steps and lossless restore.</p>
+  <div class="cite"><a class="ref" href="/proof/Migration.lean" target="_blank" rel="noopener">Read the proof ↗</a></div></div>
+  <div class="reasoning">
+    <div><b>01</b><p><strong>The invariant</strong>Each worker is in the state a single GPU would reach at its own frame number.</p></div>
+    <div><b>02</b><p><strong>The handoff rule</strong>The two frame numbers must agree. Only then does the proof give equal state at the switch.</p></div>
+    <div><b>03</b><p><strong>From proof to code</strong>We tested the C++ check across 16,796 valid orderings of ten publications and ten replays. The GPU test compares real samples and tokens.</p></div>
+  </div>
+</section>
+<section hidden data-title="Market size" class="market split" data-bg="#fff1c0">
+  <div><div class="kicker">TAM · Global GPU as a service</div>
+    <h2>A market for <em>spare GPU time.</em></h2>
+    <div class="forecast">
+      <div><div class="stat">$37.4<span>B</span></div><strong>2026 estimate</strong></div>
+      <span class="jump-arrow">→</span>
+      <div><div class="stat">$224.1<span>B</span></div><strong>2032 forecast</strong></div>
+    </div>
+    <p>We start with operators selling spare time to AI teams that need live inference without a long reservation.</p>
+    <div class="cite"><span data-ref="market"></span> · Total category spend</div>
+  </div>
+  <div data-world="market" aria-label="Illustration of a worldwide network of GPU operators"><div class="fallback" data-art="hero"></div></div>
+</section>
+<section hidden data-title="Fleet economics" class="split economics" data-bg="#ddfaf3">
+  <div><div class="kicker">Business model · Example fleet</div><h2>Earn a fee on each hour <em>recovered.</em></h2>
+  <p>For a fleet of 10,000 GPUs, assume 30% of time is unallocated. Sell half of those hours at $1.50 each.</p>
+  <div class="cite"><a class="ref" href="../#economics" target="_blank" rel="noopener">Change the assumptions <span>↗</span></a></div></div>
+  <div class="receipt">
+    <div><strong>13.14M</strong><span>GPU-hours sold per year</span></div>
+    <div><strong>$19.71M</strong><span>Annual rental volume</span></div>
+    <div><strong>$1.97M</strong><span>Annual platform fees at 10%</span></div>
+  </div>
+</section>
+<section hidden data-title="NVIDIA and our approach" class="context" data-bg="#f3ebff">
+  <div class="kicker">The field · 2026</div>
+  <h2>From restarting workers to <em>moving live sessions.</em></h2>
+  <div class="dates">
+    <article><time>18 Sep</time><h3>Dynamo 1.5</h3><p>NVIDIA made Snapshot a standalone Kubernetes operator. It can prepare and restore inference workers.</p><span data-ref="september">Release notes</span></article>
+    <article><time>10 Nov</time><h3>NVIDIA Snapshot</h3><p>NVIDIA showed how restoring initialized CPU and GPU memory brings compatible replicas online in seconds.</p><span data-ref="snapshot">Snapshot research</span></article>
+    <article><time>19 Nov</time><h3>NVIDIA Dynamo</h3><p>Dynamo can continue eligible generations on another worker using the prompt and tokens produced so far.</p><span data-ref="november">NVIDIA blog</span> <span data-ref="migration">Design</span></article>
+  </div>
+  <p class="close"><strong>Our approach</strong> moves the entire state of a running application and verifies the handoff. For voice, that includes what the model heard, remembers and is still saying.</p>
+</section>
+</main>
+<footer><div class="locator"><b id="counter"></b><span id="section"></span></div>
+<nav id="dots" aria-label="Go to slide"></nav>
+<div class="arrows"><button id="prev" title="Previous slide (←)" aria-label="Previous slide"><svg class="symbol"><use href="#next"/></svg></button><button id="forward" title="Next slide (→)" aria-label="Next slide"><svg class="symbol"><use href="#next"/></svg></button></div></footer>
+<dialog id="overview"><div class="topline"><h2>Slides</h2><button aria-label="Close overview">×</button></div><ol></ol><a class="ref" href="../#sources" target="_blank" rel="noopener">Sources &amp; graphics credits ↗</a></dialog>
+<div aria-live="polite" class="sr" id="announce"></div>
+</body></html>

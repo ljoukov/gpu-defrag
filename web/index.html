@@ -1,0 +1,139 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width,initial-scale=1">
+  <title>GPU Defrag · Live voice migration</title>
+  <link rel="icon" href="mark.svg">
+  <link rel="preload" href="type.woff2" as="font" type="font/woff2" crossorigin>
+  <link rel="stylesheet" href="style.css">
+</head>
+<body>
+<svg class="sprite" xmlns="http://www.w3.org/2000/svg" aria-hidden="true">
+  <symbol id="i-start" viewBox="0 0 24 24"><path d="M7.2 3H4a1.6 1.6 0 0 0-1.6 1.8c.7 8.9 7.9 16.1 16.8 16.8A1.6 1.6 0 0 0 21 20v-3.2a1.7 1.7 0 0 0-1.2-1.6l-3.6-1-2.2 2.1A16.4 16.4 0 0 1 7.7 10l2.1-2.2-1-3.6A1.7 1.7 0 0 0 7.2 3Z"/></symbol>
+  <symbol id="i-hang" viewBox="0 0 24 24"><path d="M2 16v-3q10-10 20 0v3h-5l-1-3q-4-1-8 0l-1 3Z"/></symbol>
+  <symbol id="i-play" viewBox="0 0 24 24"><path d="M6 4 20 12 6 20Z"/></symbol>
+  <symbol id="i-mic" viewBox="0 0 24 24"><rect x="9" y="2.5" width="6" height="12" rx="3"/><path d="M5.5 10.5v1a6.5 6.5 0 1 0 13 0v-1M12 18v3.5m-3 0h6"/></symbol>
+  <symbol id="i-mute" viewBox="0 0 24 24"><path d="M3 3l18 18M9 9v2a3 3 0 0 0 4.5 2.6M15 10V5.5a3 3 0 0 0-5.9-.7M5.5 10.5v1a6.5 6.5 0 0 0 10.6 5M18.5 10.5v1q0 .8-.3 1.5M12 18v3.5m-3 0h6"/></symbol>
+  <symbol id="i-audio" viewBox="0 0 24 24"><path d="M3 10v4m4.5-8v12M12 3v18m4.5-14v10M21 9v6"/></symbol>
+  <symbol id="i-help" viewBox="0 0 24 24"><circle cx="12" cy="12" r="9"/><path d="M9.3 9a2.8 2.8 0 0 1 5.5.4c0 2.3-2.8 2.6-2.8 4.3M12 17v.1"/></symbol>
+  <symbol id="i-drain" viewBox="0 0 24 24"><path d="M3 7h15m-4-4 4 4-4 4M6 17h15m-4-4 4 4-4 4"/></symbol>
+  <symbol id="i-close" viewBox="0 0 24 24"><path d="M6 6l12 12M6 18 18 6"/></symbol>
+  <symbol id="i-phones" viewBox="0 0 24 24"><path d="M3 16v-4a9 9 0 0 1 18 0v4"/><rect x="3" y="13" width="5" height="8" rx="2"/><rect x="16" y="13" width="5" height="8" rx="2"/></symbol>
+  <symbol id="i-chip" viewBox="0 0 62 42">
+    <path d="M2 4h56v29H2zM1 1v39" stroke-width="1.7"/>
+    <path d="M7 33v4h9v-4m4 0v4h30v-4M7 8h9m22 0h15M7 29h24m15 0h7"/>
+    <g stroke-width="1.5"><circle cx="19" cy="18.5" r="8.2"/><circle cx="19" cy="18.5" r="2.3"/>
+      <path d="m19 16.2 2-5.5m-4 6.6-4.5-3.9m4.5 6.3-5.7 1.5m7.7-.4-1.8 5.6m3.8-6.7 4.5 3.9m-4.5-6.3 5.7-1.5"/>
+    </g>
+    <path d="M35 12v13m3-13v13m3-13v13m3-13v13m3-13v13m3-13v13"/>
+  </symbol>
+</svg>
+<header><div class="wrap header">
+  <div class="brand"><img src="mark.svg" width="30" height="30" alt="">GPU Defrag</div>
+  <div class="header-tools">
+    <span class="region"><span class="dot"></span><span id="region">Connecting</span></span>
+    <button id="help" class="subtle"><svg><use href="#i-help"/></svg>How it works</button>
+    <button class="replay" id="replay" hidden><svg><use href="#i-play"/></svg>Replay verified call</button>
+  </div>
+</div></header>
+<main>
+  <section id="stack" class="stack" aria-label="GPU placement">
+    <div class="fallback"></div>
+    <canvas id="planet" aria-label="3D view of the two NVIDIA L4 accelerators in Belgium"></canvas>
+    <canvas id="routes" aria-hidden="true"></canvas>
+    <div class="node" id="a"><svg aria-hidden="true"><use href="#i-chip"/></svg>
+      <div><h3>GPU A</h3><span class="mono device">NVIDIA L4</span></div>
+      <span class="badge">On demand</span>
+    </div>
+    <div class="node" id="b"><svg aria-hidden="true"><use href="#i-chip"/></svg>
+      <div><h3>GPU B</h3><span class="mono device">NVIDIA L4</span></div>
+      <span class="badge">On demand</span>
+    </div>
+    <div id="pin"><span id="location">Belgium</span></div>
+    <div class="route"><span id="transfer" aria-live="polite"></span></div>
+  </section>
+  <div class="wrap console">
+    <section class="audio" aria-label="Voice call">
+      <div class="display">
+        <div class="model">
+          <div class="modelname"><h2 id="model">Haru-4B</h2><span id="format" class="mono">Q8_0</span></div>
+                      <label class="voice" id="speaker" hidden>Voice
+              <select id="voice" aria-label="Haru voice">
+                <option value="archel" selected>Archel</option>
+                <option value="default">Default</option>
+              </select>
+            </label>
+
+        </div>
+        <div class="scope">
+          <canvas id="signal" aria-label="Audio waveform showing caller and model with handoff markers"></canvas>
+          <div class="scope-label"><span><b class="you"></b><span id="caller">You</span></span><span><b></b><span id="bot">Haru</span></span></div>
+        </div>
+        <div class="sessiontime"><div class="timer" id="time">00:00.0</div><span id="state" class="state" role="status">Ready</span></div>
+      </div>
+      <div id="subtitles" class="subtitles" hidden aria-label="Call subtitles">
+        <section><h3 id="subUser">You</h3><p id="heard" aria-live="polite"></p></section>
+        <section><h3 id="subBot">Haru</h3><p id="said" aria-live="polite"></p></section>
+      </div>
+      <div class="controls"><div class="toggle" id="source" role="group" aria-label="Audio input">
+          <button id="mic" aria-pressed="true"><svg><use href="#i-mic"/></svg>Microphone</button>
+          <button id="sample" aria-pressed="false"><svg><use href="#i-audio"/></svg>Sample caller</button>
+          <button id="readout" aria-pressed="false" hidden>Readout</button>
+        </div>
+        <button class="secondary" id="mute" hidden><svg><use href="#i-mic"/></svg>Mute</button>
+        <button class="secondary" id="enableAudio" hidden>Sound off · Unmute</button>
+        <span id="inputStatus" hidden></span>
+        <button class="primary call" id="start"><svg><use href="#i-start"/></svg><span>Start call</span></button>
+        <div class="directions" role="group" aria-label="Move this call">
+          <button class="primary" id="moveA" disabled><span>Migrate A → B</span></button>
+          <button class="primary" id="moveB" disabled><span>Migrate B → A</span></button>
+        </div>
+        <button class="subtle" id="warm" hidden>Warm both GPUs</button>
+        <button class="subtle" id="reset" hidden>Return drained GPU to pool</button>
+        <span class="hint" id="gpuHint">Available during a call</span>
+
+      </div>
+      <div class="caption">
+        <span id="sampleRate" class="mono">24 kHz · Full duplex</span>
+                  <label id="bufferPicker" class="mono">Buffer
+            <select id="buffer" title="More time absorbs network jitter and adds delay to each reply" aria-label="Playback buffer">
+              <option value="80">80 ms</option>
+              <option value="160">160 ms</option>
+              <option value="240" selected>240 ms</option>
+              <option value="400">400 ms</option>
+            </select>
+          </label>
+
+        <span class="mono" id="lease">2 workers</span>
+        <button class="subtle" id="drain" hidden disabled title="Move all sessions and stop new admissions"><svg><use href="#i-drain"/></svg><span>Drain active GPU</span></button>
+      </div>
+    </section>
+  <div class="note" id="tip"><svg><use href="#i-phones"/></svg><span id="message" aria-live="polite">Use headphones to keep Haru from hearing its own voice.</span></div>
+  <section class="stats" aria-label="Session metrics">
+    <div><span class="field">Worker step <small>p95</small></span><output id="compute">—</output><span class="unit">ms</span></div>
+    <div><span class="field">Round trip <small>p95</small></span><output id="rtt">—</output><span class="unit">ms</span></div>
+    <div><span class="field">State copied</span><output id="size">—</output><span class="unit">MB</span></div>
+    <div><span class="field" id="gapLabel">Playout gap</span><output id="gap">—</output><span class="unit">ms</span></div>
+  </section>
+  <section class="log">
+    <div class="section-header"><h2>Session log</h2><div class="session-tools"><span id="session" class="mono"></span><button id="export" class="subtle" hidden>Save metrics</button></div></div>
+    <div id="history" role="log" aria-live="polite"><p>Call events and migration timings will appear here.</p></div>
+  </section>
+  </div>
+</main>
+<dialog id="guide">
+  <div class="section-header"><h2>How it works</h2><button id="dismiss" aria-label="Close"><svg><use href="#i-close"/></svg></button></div>
+  <p><strong>1. Start a call.</strong> Choose your mic or a synthetic, one-minute caller. Both use live inference. A cold GPU needs time to load the model. Warming both workers first speeds up the demo and incurs GPU charges.</p>
+  <p id="voiceHelp" hidden><strong>Voice and input are independent.</strong> Archel sends a locally encoded voice reference to the private GPU service for Haru’s replies. Readout plays the entire recording as the caller and sends it to the service as audio. Choose Microphone or Sample caller to keep the source recording on this computer.</p>
+  <p><strong>2. Move the call.</strong> Select Migrate A → B or Migrate B → A. The first GPU keeps serving while the second restores its state and processes audio that arrived during the copy.</p>
+  <p><strong>3. Move it back.</strong> The router checks the answers and switches at a frame boundary. The reverse direction becomes available automatically. Drain moves all calls and closes the worker to new calls until you return it to the pool.</p>
+  <p>Live microphone and readout captions use a local English speech recognizer. Sample caller captions follow the script. Haru’s words come from its own output tokens. The timing export omits transcripts.</p>
+  <p>Each audio frame spans 133⅓ ms. Worker step includes GPU inference and audio processing. Round trip runs from sending a frame to receiving its reply. Playout gap counts silence inserted when the browser runs out of audio. Natural pauses don’t count.</p>
+  <p>The buffer delays playback after the first reply arrives. The demo starts at 240 ms. Try 400 ms on a variable connection, or 80–160 ms for lower latency. This setting applies to live calls. Replay estimates gaps from recorded arrival times with 160 ms of initial buffering.</p>
+  <p>Haru is a research voice model. Live calls send audio to the private cloud workers. The demo doesn’t save your microphone stream. Save metrics exports timing and device data only. Calls are limited to 10 minutes.</p>
+  <p class="credits">Both GPUs share the Belgium region. The pin shows the region, and the two cards illustrate the workers. Earth day and night maps by <a href="https://www.solarsystemscope.com/textures/" target="_blank" rel="noreferrer">Solar System Scope</a>, <a href="https://creativecommons.org/licenses/by/4.0/" target="_blank" rel="noreferrer">CC BY 4.0</a>, blended and shaded in 3D.</p>
+</dialog>
+<script type="module" src="app.js"></script>
+<script type="module" src="stage.mjs"></script>
+</body></html>

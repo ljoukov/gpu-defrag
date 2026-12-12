@@ -6,7 +6,7 @@ Move a running Haru-4B voice call between two NVIDIA L4s. The caller keeps one W
 
 [![Haru answers on GPU A while GPU B copies the conversation. The caller and Haru both have subtitles.](docs/screenshots/demo.png)](docs/screenshots/README.md)
 
-[See the call move to B](docs/screenshots/demo-on-b.png) · [See it move back to A](docs/screenshots/demo-back-on-a.png) · [Pitch slides](#pitch-slides) · [Follow the Lean proof](docs/screenshots/README.md#protocol-verification)
+[See the call move to B](docs/screenshots/demo-on-b.png) · [See it move back to A](docs/screenshots/demo-back-on-a.png) · [Pitch slides](#pitch-slides) · [Follow the Lean proof](#protocol-verification)
 
 The C++20 runtime treats a GPU job as a sequence of stateful steps. It loads immutable weights once per worker and moves only the live session. Haru is the first inference adapter. A deterministic CPU delay line exercises the same code without a GPU. Workloads need an adapter and a safe boundary between steps.
 
@@ -32,8 +32,7 @@ Select any slide to open the full-resolution image.
 
 [![How restoring workers and resuming token generation compare with moving a live voice session.](docs/screenshots/slide-15.png)](docs/screenshots/slide-15.png)
 
-<details>
-<summary><strong>Protocol verification</strong></summary>
+## Protocol verification
 
 [![The theorem preserves outputs, frame order and model state.](docs/screenshots/slide-16.png)](docs/screenshots/slide-16.png)
 
@@ -50,8 +49,6 @@ Select any slide to open the full-resolution image.
 [![The router checks the replay, trial bytes, deadline and permission to switch.](docs/screenshots/slide-22.png)](docs/screenshots/slide-22.png)
 
 [![A ten-minute call had identical outputs but one predicted 55 ms playback gap.](docs/screenshots/slide-23.png)](docs/screenshots/slide-23.png)
-
-</details>
 
 ## Present the demo
 
